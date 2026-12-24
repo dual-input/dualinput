@@ -2,8 +2,7 @@
 // panel running the panel bridge and the `pointer-sync` module over a fake document: taps,
 // drags, and holds playing on the other display, gestures cut short by a late up, a cut, and a
 // killed core, the locks a press meets, the ups a panel never answers, catch-ups, and the
-// visible lock through outages (record/areas/pointer-sync/01-pointer-sync.md, "Cases for the
-// bench").
+// visible lock through outages.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"

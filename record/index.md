@@ -9,13 +9,10 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 
 - [learn/foundations/outline.md](learn/foundations/outline.md): the foundations course, the concepts we need to build Dual Input, in the order we'll learn them, with the depth each one gets.
 - [areas/commbus/log.md](areas/commbus/log.md): what our experiments found about reading an aircraft's CommBus traffic from panel JavaScript, on the Synaptic A220, the A2A PA-24, and the iniBuilds A350, and listening and publishing on the avionics framework's `wt.eb.evt`.
-- [areas/pointer-sync/01-pointer-sync.md](areas/pointer-sync/01-pointer-sync.md): how a press or drag on a synced display reaches the crew's displays as it happens and plays there, and when a display takes no press because it can't sync one.
 - [areas/interface/log.md](areas/interface/log.md): what's left of the interface log once the rest moved into the memory: what the tray app's window costs while it's open, and whether its memory figure matches Windows'.
 - [areas/interface/decisions.md](areas/interface/decisions.md): what the apps' design settled about other parts of Dual Input, such as Join, take control, traffic, the tray app's screens, and the profile format, and on what findings.
 - [areas/traffic-atc/log.md](areas/traffic-atc/log.md): what we found about carrying one pilot's AI traffic and ATC audio to the other pilots' machines, from our FS Copilot fork's code, the SDK, and our probes.
 - [areas/traffic-atc/01-traffic-and-atc.md](areas/traffic-atc/01-traffic-and-atc.md): how the traffic host's AI traffic appears as frozen copies drawn every frame on the other machines, and how the ATC host's ATC app plays in the crew's headsets.
-- [areas/plugins/log.md](areas/plugins/log.md): what we found reading the Baron 58P's gauges for the settings only their JavaScript holds, and QuickJS-ng for what a replay can't repeat.
-- [areas/plugins/01-plugins.md](areas/plugins/01-plugins.md): why v1 has no plugins, how a profile reads a gauge's JavaScript through `instrument()` and writes it through the gauge's `H:` events, and the sandbox's rules for profiles' scripts.
 - [areas/product/plan.md](areas/product/plan.md): Dual Input's master plan, the steps from ideas to a released v1, and where each one stands.
 - [areas/product/01-aims.md](areas/product/01-aims.md): who Dual Input is for, what it aims at, what it won't do, and its relay and license commitments.
 - [areas/product/02-users.md](areas/product/02-users.md): the kinds of pilots Dual Input is designed for, and the problems each runs into.
@@ -28,7 +25,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/015-watcher-reads-files-core-writes.md](decisions/015-watcher-reads-files-core-writes.md): The watcher reads what its jobs need from files the core writes.
 - [decisions/017-core-writes-control-slot-every-200ms.md](decisions/017-core-writes-control-slot-every-200ms.md): The core writes the WASM module's control slot every 200ms.
 - [decisions/018-rust-and-typescript.md](decisions/018-rust-and-typescript.md): Dual Input is written in Rust, and in TypeScript where an engine runs it.
-- [decisions/020-plugin-code-runs-only-in-core.md](decisions/020-plugin-code-runs-only-in-core.md): Plugin code runs only in the core.
 - [decisions/025-messages-in-one-rust-crate.md](decisions/025-messages-in-one-rust-crate.md): Messages are defined in one Rust crate: JSON typed by ts-rs for TypeScript, fixed-width structs in data slots, and length-prefixed binary to the helper.
 - [decisions/028-desktop-pages-react-vite-tailwind.md](decisions/028-desktop-pages-react-vite-tailwind.md): The desktop app's pages are React, built with Vite and styled with Tailwind.
 - [decisions/030-in-sim-code-es2017-esbuild.md](decisions/030-in-sim-code-es2017-esbuild.md): Our code in the sim is type-checked against ES2017 and bundled by esbuild at es2017.
@@ -37,8 +33,6 @@ Documentation written deliberately for people lives in `docs/` instead: for pilo
 - [decisions/050-desktop-app-does-watchers-jobs.md](decisions/050-desktop-app-does-watchers-jobs.md): Dual Input has no watcher, and the desktop app does its jobs.
 - [decisions/054-each-routine-has-its-own-slot.md](decisions/054-each-routine-has-its-own-slot.md): Each routine in our WASM module has a slot of its own, and the module never learns the session's state.
 - [decisions/057-traffic-and-atc-are-two-roles.md](decisions/057-traffic-and-atc-are-two-roles.md): Traffic and ATC audio are two roles, each a session key taken by a switch of its own.
-- [decisions/062-gestures-go-as-they-happen.md](decisions/062-gestures-go-as-they-happen.md): A press on a display goes to the crew as it happens, part by part.
-- [decisions/063-v1-builds-no-plugins.md](decisions/063-v1-builds-no-plugins.md): v1 builds no plugins, and a profile reads a gauge's JavaScript through `instrument()`.
 - [areas/product/ideas.md](areas/product/ideas.md): the ideas for what Dual Input might do, how viable each looked, and the ones we left out.
 - [areas/architecture/plan.md](areas/architecture/plan.md): how we design Dual Input's v1 architecture, step 7, and v1's code map, systems, tests, and build order, step 8, as a tree of questions that goes a level deeper only when the work shows a need, and where each question stands.
 - [areas/architecture/01-spine.md](areas/architecture/01-spine.md): the spine every other part of Dual Input rests on, one section for each child of the architecture plan's node 1.

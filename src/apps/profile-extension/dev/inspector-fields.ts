@@ -2,8 +2,8 @@
 // experiments/areas/profiles/p09-instrument-fields.js and p11-flat-list.js read it on 2026-11-28 (their results in
 // experiments/areas/profiles/results/), set in the Baron 58P's cockpit the dev page draws. The AS530 is the C172's, which
 // the 58P doesn't hold, and of its objects the scenes carry only those whose fields we read; the KR87A and the KAS 297B
-// take the field names Black Square's code gives (record/areas/plugins/01-plugins.md, "The 58P's state in its gauges")
-// with made-up values, and the KR87A the common fields the C172's KR87 held.
+// take the field names Black Square's code gives with made-up values, and the KR87A the common fields the C172's KR87
+// held.
 
 import type { FieldItem, FieldValue } from "../panel/src/view.ts"
 

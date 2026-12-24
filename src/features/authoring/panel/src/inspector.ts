@@ -228,9 +228,9 @@ function names(w: Walking, obj: object): string[] {
 
 /**
  * The value of `obj`'s own data property `name`, or `LEFT_OUT`. A step of an `instrument()` path
- * must be an own data property, so a row is one only when a path reads it, and no accessor runs
- * (record/areas/plugins/01-plugins.md, "What a path reaches"); `walk` in
- * src/platform/sim-variables/panel/src/instrument-reads.ts makes the same test, so change both together.
+ * must be an own data property, so a row is one only when a path reads it, and no accessor runs; `walk`
+ * in src/platform/sim-variables/panel/src/instrument-reads.ts makes the same test, so change both
+ * together.
  */
 function read(w: Walking, obj: object, name: string): unknown {
   w.reads++

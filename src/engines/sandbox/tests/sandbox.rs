@@ -128,7 +128,7 @@ fn the_context_defines_exactly_what_sandbox_json_lists() {
 }
 
 /// QuickJS-ng seeds `Math.random` from the wall clock, and nothing runs the jobs
-/// `queueMicrotask` queues (record/areas/plugins/01-plugins.md, "The sandbox").
+/// `queueMicrotask` queues.
 #[test]
 fn a_call_to_math_random_or_queue_microtask_fails() {
     let mut sandbox = Sandbox::new();
@@ -148,8 +148,7 @@ fn a_call_to_math_random_or_queue_microtask_fails() {
 /// from a string through `eval`, or reach `Array.fromAsync`, which the context defines.
 /// Without QuickJS-ng's `Promise` intrinsic, either left an object behind that aborted the
 /// process when the sandbox was dropped, so this test's own process would end there; with it,
-/// a promise never settles, since nothing runs its jobs (record/areas/plugins/log.md,
-/// 2026-10-24).
+/// a promise never settles, since nothing runs its jobs.
 #[test]
 fn an_async_function_runs_to_its_first_await_and_the_sandbox_drops() {
     let mut sandbox = Sandbox::new();
@@ -247,8 +246,7 @@ fn deeper<R>(kb: usize, f: &mut dyn FnMut() -> R) -> R {
 
 /// QuickJS-ng sets its stack limit from the stack pointer where the runtime was made, so
 /// without the pin a recursion's depth at its `RangeError` would turn on how deep in the Rust
-/// stack each call came from, which a replay doesn't repeat (record/areas/plugins/
-/// 01-plugins.md, "Cases for the bench").
+/// stack each call came from, which a replay doesn't repeat.
 #[test]
 fn a_recursion_stops_at_the_same_depth_from_two_depths_of_the_rust_stack() {
     on_loop_stack(|| {
@@ -291,8 +289,7 @@ const CALLS: [&str; 7] = [
 
 /// QuickJS-ng's tick counter carries over from call to call, so where a call's first check
 /// lands turns on every call into the context before it; a replay makes the same calls, so
-/// each of its calls makes the same checks, and the stopped call stops at the same tick
-/// (record/areas/plugins/01-plugins.md, "Cases for the bench").
+/// each of its calls makes the same checks, and the stopped call stops at the same tick.
 #[test]
 fn a_run_and_two_replays_count_the_same_checks_in_each_call() {
     let calls = || -> Vec<(Result<String, Failed>, u32)> {
@@ -330,10 +327,11 @@ fn a_throw_reads_as_its_error_and_its_place() {
     );
 }
 
-/// How long the time limit lets each kind of runaway run, which the plugins' log records, in a
-/// release build, since the core runs one, on our development machine with nothing else busy.
+/// How long the time limit lets each kind of runaway run, in a release build, since the core runs
+/// one, on our development machine with nothing else busy. What it printed on 2026-10-24 is in
+/// experiments/areas/plugins/results/2026-10-24-stage-12-sandbox.txt.
 /// `CHECKS` is set so a write function's own endless loop stops in about 100ms, and a run after
-/// a QuickJS-ng update shows whether it still does (record/areas/plugins/log.md, 2026-10-24):
+/// a QuickJS-ng update shows whether it still does:
 ///
 ///   cargo test -p sandbox --release --test sandbox -- --ignored --nocapture time_limit
 #[test]

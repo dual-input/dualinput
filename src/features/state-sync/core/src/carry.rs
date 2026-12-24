@@ -87,7 +87,7 @@ impl Live {
     }
 
     /// A path the panel can't read: its entry gets no reading, and its pilot hears so once for
-    /// each load (record/areas/plugins/01-plugins.md, "Its values").
+    /// each load.
     pub(crate) fn path_failed(&mut self, watch: usize, error: &str, cx: &Cx) {
         let Some(found) = self.engine.watches().get(watch) else {
             return;

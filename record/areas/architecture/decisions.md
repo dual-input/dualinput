@@ -6,6 +6,7 @@ Its decisions about the network moved into the [project memory](https://github.c
 Its five decisions on the figures, that the core works out where a figure's hand goes, that a pilot's own core works out their figure and every machine draws it, that the nearest eye takes a seat, that the aircraft model is four engines of our own, and when a change made without a click brings the hand, moved into the project memory's part [figures](https://github.com/dual-input/memory/blob/main/parts/figures.md) on 2026-12-18, so a link to one of them finds no heading here either.
 Its decisions about the core, its clients and the panel bridge, the core helper, and recording moved into the [project memory](https://github.com/dual-input/memory)'s parts [core](https://github.com/dual-input/memory/blob/main/parts/architecture/core.md) and [recording](https://github.com/dual-input/memory/blob/main/parts/architecture/recording.md) on 2026-12-18, so a link to one of them finds no heading here.
 Its decisions about the session, who flies, preflight, pause, and Join moved into the project memory's part [session](https://github.com/dual-input/memory/blob/main/parts/session.md) on 2026-12-24, so a link to one of them finds no heading here either.
+Its decisions about presses on displays, and about plugins, moved into the project memory on 2026-12-24 too, under [pointer sync](https://github.com/dual-input/memory/blob/main/parts/pointer-sync.md) and in [why v1 builds no plugins](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-v1-build-no-plugins.md).
 Step 7's are numbered as decisions in `record/decisions/` since 2026-10-13, once its top-level answers passed the walk through a session, as [the plan](plan.md#where-answers-go) says; step 8's, from [Dual Input's code is a platform, engines, and features](#dual-inputs-code-is-a-platform-engines-and-features-and-deleting-a-features-crate-leaves-the-rest-whole) on, number only those that change a numbered decision, as decisions 050 to 069, since 2026-12-15, because the design docs hold the rest (user, 2026-12-15).
 The numbered decision is the one that holds, and a change to it is a new decision that reverses it ([writing.md](../../../.claude/rules/writing.md)).
 The watcher that step 7's decisions name is the desktop app since [decision 050](../../decisions/050-desktop-app-does-watchers-jobs.md), and the flying and following machines are defined in [03-v1-scope](../product/03-v1-scope.md).
@@ -133,26 +134,6 @@ Numbered as [decision 018](../../decisions/018-rust-and-typescript.md) on 2026-1
 - **Leaves out:**
   - a build without Visual Studio's linker, which failed with Rust's own tools ([01-spine](01-spine.md#the-core-helper))
   - the relay's language ([01-spine](01-spine.md#language-and-toolchains)), and the choices that stay inside one part ([01-spine](01-spine.md#left-open))
-
-## Plugin code runs only in the core
-
-Numbered as [decision 020](../../decisions/020-plugin-code-runs-only-in-core.md) on 2026-10-13.
-
-- **Decided:** a plugin is TypeScript that implements an interface of ours and runs only in the core, in QuickJS-ng embedded there under memory and time limits ([above](#dual-input-is-written-in-rust-and-in-typescript-where-an-engine-runs-it)), and it reaches the cockpit panels, the WASM module, and the sim only through APIs our own code carries out, and never the pilot's files or the network.
-  Nothing a plugin ships runs in a panel or in the module: for something inside the sim's frame, our module offers mechanisms the plugin drives, such as writing given variables every frame, running given calculator code, or placing an object, and for something in a panel, our panel bridge offers generic operations.
-  A plugin belongs to one profile and sits beside it, runs on every variant the profile covers, and writes only through `write()`, with the panel bridge's operations among its targets ([01-format-and-delivery](../profiles/01-format-and-delivery.md#plugins)).
-  This changes [04-room-for-later](../product/04-room-for-later.md#code-inside-the-sim), which gives plugins hooks in the panels and in the WASM module that load their modules by name, and answers [03-v1-scope](../product/03-v1-scope.md#plugins)'s question of where each part of a plugin runs.
-  Settled in node 1.3 by the user, 2026-10-08, and narrowed to the sim and the aircraft in node 4, 2026-10-11.
-- **Because:**
-  - Plugins implement a framework API, the way a class implements an interface, and their code runs only in the core's engine; when a plugin needs something done in panel code, we offer the API, and our own panel code carries it out (user, 2026-10-08).
-  - Dual Input's own code owns each mechanism, and a plugin owns the policy, and code that serves one product lives in a plugin, never in Dual Input's own code ([04-room-for-later](../product/04-room-for-later.md#plugins)), so frame logic and panel code for one aircraft stay out of our module and our panel bridge.
-  - Our generic panel code keeps the fail-open rules for anything in the pilot's input path ([CLAUDE.md](../../../CLAUDE.md#before-writing-code-that-runs-in-a-panel)), whatever a plugin asks of it.
-  - A plugin that's only JavaScript and data can reach pilots apart from Dual Input's releases ([project memory](https://github.com/dual-input/memory/blob/main/notes/decisions/why-do-profiles-reach-pilots-apart-from-dual-inputs-releases.md)), while the WASM module and the panel bridge load only when the sim boots or a panel loads.
-  - A plugin that read the pilot's files, published from a hijacked repository, could pass them to a crewmate over a channel; with no files or network, a plugin can do no worse than a profile, which only spoils a flight, so neither needs signing, and the 58P's plugin is expected to read its gauges' JavaScript and DataStorage through our panel bridge and need no files, which is unverified until a panel probe reaches those settings (user, 2026-10-11).
-- **Leaves out:**
-  - which APIs our panel bridge and module offer, for the part that designs plugins; the Baron 58P's plugin is the first case, and its profile settles what it needs ([plugins](../product/03-v1-scope.md#plugins))
-  - a plugin that needs logic inside the frame beyond what calculator code expresses, which no v1 plugin is known to need
-  - how a plugin changes an aircraft's files, which waits until a plugin needs it, with [decision 001](../../decisions/001-changing-other-developers-packages.md) holding meanwhile (user, 2026-10-11)
 
 ## Messages are defined in one Rust crate: JSON typed by ts-rs for TypeScript, fixed-width structs in data slots, and length-prefixed binary to the helper
 
@@ -602,37 +583,6 @@ Numbered as [decision 059](../../decisions/059-control-changes-only-through-its-
   - Flight-model sync can't change control, which the session crate holds, and the next sample after the key replaces each one dropped.
 - **Leaves out:** a sample delayed across two handovers that hand control back to its sender, which the sender check passes and which can draw one stale point.
 
-## Pointer sync sends each gesture as it happens, and the panel bridge sends no span
-
-Numbered as [decision 062](../../decisions/062-gestures-go-as-they-happen.md) on 2026-12-15.
-
-- **Decided:** a gesture on a synced display goes to the crew as a down, its moves at most every 33ms once the pointer has moved 2px, a held message each second nothing else goes, and an up, each a cockpit message keyed by the display; each other machine's panel plays each as it arrives, and a long press plays for as long as it's held; the cockpit stream's gaps, on the core's counter, time a gesture in a replay.
-  A gesture's down, moves, and held messages count as applied once handed to the display's panels, and its up once they're done with it, or after 1s; the catch-up that preflight's end starts plays the gestures queued behind its writes, and any other catch-up skips them.
-  This settles the spine's item on which clock the panel bridge measures a span on: it sends none ([left open](01-spine.md#left-open)).
-  It changes [03-v1-scope](../product/03-v1-scope.md#pointer-sync)'s pointer sync, which carries over FS Copilot's gesture sent whole at its release, with a hold capped at 1.5s, and leaves long presses out of v1 (user, 2026-10-17); and it changes [decision 042](../../decisions/042-vector-clock-records-what-applied.md), under which a press counts as applied once played through to its release and a receiver skips every press during its own catch-up ([decision 062](../../decisions/062-gestures-go-as-they-happen.md)).
-  Settled in node 6.11 by the user, 2026-10-17 ([a gesture](../pointer-sync/01-pointer-sync.md#a-gesture); [playing a gesture](../pointer-sync/01-pointer-sync.md#playing-a-gesture)).
-- **Because:**
-  - FS Copilot's record rejects live streaming for "More packets, more reordering risk, and no proven benefit", naming no mechanism (FS Copilot fork, `record/pointer-forwarding/docs/13-pr-prep.md`, 4.7), and the cockpit stream carries every message in one causal order.
-  - Sent whole, a gesture reaches the other display only after its release, a map pan its whole length late, while avatars' hand follows the drag from at most one mouse move every 16ms ([raw input](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-the-helper-read-a-bound-key-or-button.md)).
-  - Streamed, a switch flipped on hardware during a held press lands between the down and the up, as it happened.
-  - Neither cockpit's displays were touched in preflight ([preflight](../product/03-v1-scope.md#preflight)), so the PF's first presses after it play on the same pages, where a late joiner's displays may show others.
-- **Leaves out:** how a display takes the `mouseup` on the document that ends a gesture whose rest never came, which a case in the sim settles.
-
-## A display takes no press while another pilot's gesture plays on it, and a machine other than the PF's locks its displays while it has no link up to the PF or is catching up
-
-Numbered as [decision 062](../../decisions/062-gestures-go-as-they-happen.md) on 2026-12-15.
-
-- **Decided:** from another pilot's down to their up, the bridge holds an unseen lock over the display, which the panel module renews at each of the gesture's messages and no message from the core renews, lapsing 2s after the last; a press that lands on it is dropped and paints it in one solid color, with no words, until that press's up, and a lock a blocked press is held on stays until that up; on a machine other than the PF's, every synced display locks, visibly, while this core has no link up to the PF and while its replay or its catch-up runs, and nothing locks in preflight; pointer sync asks for a lock only once its own pilot's gesture on that display has ended.
-  This adds catch-up to the times [decision 037](../../decisions/037-while-a-link-is-lost.md) and [the replay](../sync/04-order-and-recovery.md#the-replay) lock a PM's displays.
-  Settled in node 6.11 by the user, 2026-10-17 ([locks](../pointer-sync/01-pointer-sync.md#locks)).
-- **Because:**
-  - FS Copilot's veil over every held press and every drag it replayed covered the display just as its pilot watched it change, so it went silent (FS Copilot fork, `record/pointer-forwarding/docs/build/log.md`, "The replay interlock blocks silently; twelve seconds is where it speaks"), and a press that does nothing with no sign looks like a display ignoring its pilot.
-  - Ending at the up, the flash reads as the press's own doing, and the other pilot's figure at the display says who's pressing, so it needs no words (user, 2026-10-17).
-  - A catch-up other than preflight's skips the crew's gestures, so its pilot's presses would reach the crew's displays while theirs don't reach it.
-  - The core sends a message to every panel at least every 2s, so a lock it renewed would outlive a module that failed partway.
-  - A lock lifting under a held press would let its release act on a control behind it and go unsent.
-- **Leaves out:** the look and words of the visible lock and the flash's color, for [6.16](plan.md#616-the-apps) and the build.
-
 ## Traffic polls twice a second, and a receiving machine draws each frozen copy every frame from a routine of traffic's, 1s behind
 
 - **Decided:** while its pilot holds traffic's key and is in the flight, the traffic host polls every 500ms and sends an object's state past FS Copilot's gate or every 5s; a receiving machine creates each copy, releases it, freezes it through key events on its object ID, and writes its gear, flaps, lights, and engines on change, from traffic's crate in the core; and traffic's routine `Traffic`, fed each batch of states on the core's counter, writes each copy's pose every frame through `fsVarsAVarSet`, 1s behind the traffic host's reads, carrying it past its newest sample for as long as the last gap between samples, up to 600ms.
@@ -689,24 +639,6 @@ Numbered as [decision 062](../../decisions/062-gestures-go-as-they-happen.md) on
   - A depth changed only between transmissions stretches no word.
   - The helper mixes ATC and the sounds into one output stream, so the Windows mixer can't turn ATC down alone.
 - **Leaves out:** the buffer's limits, which friends' sessions tune from the helper's report on each transmission.
-
-## v1 builds no plugins, and a profile reads a gauge's JavaScript through `instrument()` and writes it only through the gauge's H: events
-
-Numbered as [decision 063](../../decisions/063-v1-builds-no-plugins.md) on 2026-12-15.
-
-- **Decided:** v1 builds no plugins crate, plugin API, `plugin:` key, `plugin.state` or `plugin.write` form, `ops` module, or `Mechanisms` routine.
-  A state entry may watch `instrument(key, path)`, a value in a gauge's JavaScript, which state sync's panel module `instrument-reads` reads every 250ms in the gauge's panel: a path of own data properties from the instrument, ending in a number, text, or boolean, with no method call (the design review after node 6, user, 2026-10-18); a boolean reads as 1 or 0, and any other value is an error for the entry, with state sync's notification; and the engine holds a write to such an entry until its first reading.
-  A profile writes a gauge's state only through the gauge's H: events, in write functions that check the mode another entry syncs, and the Baron 58P's tablet failures and its ADF's elapsed seconds stay out of v1.
-  This changes [decision 020](../../decisions/020-plugin-code-runs-only-in-core.md), whose 58P plugin reads its gauges through our panel bridge, and [decision 046](../../decisions/046-sandbox-runtimes-and-limits.md), whose aircraft gets a second runtime for its plugin ([decision 063](../../decisions/063-v1-builds-no-plugins.md)); and [03-v1-scope](../product/03-v1-scope.md#plugins), [04-room-for-later](../product/04-room-for-later.md#plugins), [01-format-and-delivery](../profiles/01-format-and-delivery.md#plugins), and [the code map](02-code-map.md#the-units), which build the 58P's plugin, its hooks, `ops`, and `Mechanisms` in v1.
-  Settled in node 6.15 by the user, 2026-10-17 ([plugins and the sandbox](../plugins/01-plugins.md)).
-- **Because:**
-  - Each setting of the 58P's that no variable shows is a field its gauge's constructor sets and its H: events change, which state sync already fires, so the plugin's one job a profile couldn't do was reading (read in bksq-aircraft-baronpro 0.1.1, `KR87A.js`, `KAS297B.js`, and `bksq_wradar1.js`; [plugins log](../plugins/log.md)).
-  - The radar's events refill the oxygen, repair an engine, or reset every failure on its other pages (same files), so a write checks the mode rather than fire blind, where FS Copilot's radar module replays every event and notes "If ever desynched, won't self-resync" (FS Copilot fork, `Definitions/modules/bksq_bendix_rdr1150xl.yaml`).
-  - MSFS owns the single-letter namespaces, so a word of ours can't collide with one it adds (user, 2026-10-17).
-  - A path that climbed into the DOM or called a built-in could reach past the gauge, where own properties and the scripts' own methods keep a profile from files and the network, as [decision 020](../../decisions/020-plugin-code-runs-only-in-core.md) requires; that the DOM's accessors sit on prototypes in Coherent GT, as in browsers, is unverified.
-  - A late joiner's catch-up answer comes before its panels have their first readings, so a `toggle` that didn't wait would flip each gauge setting the PF has off.
-  - The plugin design so far isn't the one the user had in mind, so plugins are designed afresh when a pick needs them (user, 2026-10-17).
-- **Leaves out:** plugins, and what node 6.15's raised lines left to them: their hooks, `ops`, channels, plugin tests, object mirroring, and claims on objects; a value carried as JSON text; and setting a gauge's field directly.
 
 ## A feature shows itself in each app through one part the app lists, and no shell names a feature
 

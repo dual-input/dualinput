@@ -1,10 +1,9 @@
 // Pointer sync's panel module, which runs in each cockpit panel holding a synced display: it
 // sends each gesture its pilot makes on one of its displays, as it happens, and plays each
 // gesture another pilot made on its copy of that display, at the same fractions of the
-// display's rect, under a lock that keeps its own pilot's presses off the display meanwhile
-// (record/areas/pointer-sync/01-pointer-sync.md). It carries over the capture and the play of
-// our FS Copilot fork's panel code (read in the FS Copilot fork, FsCopilot.Bridge/
-// PackageSources/HTML_UI/FsCopilot/pointer.js), apart from when it sends.
+// display's rect, under a lock that keeps its own pilot's presses off the display meanwhile. It
+// carries over the capture and the play of our FS Copilot fork's panel code (read in the FS Copilot
+// fork, FsCopilot.Bridge/PackageSources/HTML_UI/FsCopilot/pointer.js), apart from when it sends.
 //
 // It only adds listeners and dispatches events, and the bridge owns every lock, so a module
 // that fails partway blocks nothing for long (AGENTS.md, "Before writing code that runs in a

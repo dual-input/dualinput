@@ -251,9 +251,7 @@ async function setSim(name: string, value: number, unit = "number"): Promise<voi
  * The whole key of the sim's display whose identifier is `identifier`, as its panel's bridge
  * reports it. Pointer sync plays a gesture only on a display of the same whole key, and the
  * A220's carries its livery, as `DisplayUnits|config=C-GUAC`, so the second pilot's display
- * takes the sim's (measured on MSFS 2024, 2026-11-09, record/areas/pointer-sync/log.md,
- * "Pointer sync's cases in the sim pass on the A220's ND and the Baron's tablet, once the second
- * pilot's display carries the A220's livery").
+ * takes the sim's (measured on MSFS 2024, 2026-11-09).
  */
 async function displayKey(identifier: string): Promise<string> {
   for (const page of await cockpits()) {

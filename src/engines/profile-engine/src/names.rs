@@ -54,8 +54,7 @@ pub enum Name {
     /// A value in a gauge's JavaScript: the instrument's key, then a dotted path from its
     /// object. It reads a number unless `text`, which `'string'` after the path gives, so a
     /// write function compares it with no conversion. A path that meets `null` or `undefined`
-    /// reads as an error, unless the call ends in `.fallback()`, whose value it reads there
-    /// (record/areas/plugins/01-plugins.md, "Its values").
+    /// reads as an error, unless the call ends in `.fallback()`, whose value it reads there.
     Instrument {
         key: String,
         path: String,
@@ -967,11 +966,10 @@ fn build(
 /// A path of names separated by dots, none of them empty, so a profile can read a gauge's field
 /// whatever its name, as `radios.nav-1` or `VOR 1`. The panel reads each name as an own data
 /// property, which runs no code whatever the name holds, so `getWaypoint()` reads a field of that
-/// name and calls nothing (record/areas/plugins/01-plugins.md, "What a path reaches"). A field
-/// whose name holds a dot is the one no path reaches. `walk` in
-/// src/platform/sim-variables/panel/src/instrument-reads.ts splits a path at its dots, and
-/// `names` in src/features/authoring/panel/src/inspector.ts leaves out a field no path names, so
-/// change all three together.
+/// name and calls nothing. A field whose name holds a dot is the one no path reaches. `walk` in
+/// src/platform/sim-variables/panel/src/instrument-reads.ts splits a path at its dots, and `names`
+/// in src/features/authoring/panel/src/inspector.ts leaves out a field no path names, so change all
+/// three together.
 fn instrument_path(path: &str) -> bool {
     path.split('.').all(|part| !part.is_empty())
 }

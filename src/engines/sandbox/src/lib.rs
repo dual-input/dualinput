@@ -1,6 +1,5 @@
 //! The sandbox: one QuickJS-ng runtime for a loaded profile's scripts, which the sync engine
-//! compiles the profile's write functions in and runs each of them in, under the limits below
-//! (record/areas/plugins/01-plugins.md, "The sandbox").
+//! compiles the profile's write functions in and runs each of them in, under the limits below.
 //!
 //! A replay of the core runs a recording's inputs through the same build, so a write function
 //! has to do there exactly what it did live. So the context leaves out what QuickJS-ng takes
@@ -34,7 +33,7 @@ pub const STACK: usize = 1024 * 1024;
 /// script does between ticks. This count stops a write function's own endless loop, which calls
 /// a name and `write()` each pass, in about 100ms on our development machine, an empty loop
 /// sooner and one that builds an object each pass later, while a healthy write function makes
-/// under one check (record/areas/plugins/log.md, 2026-10-24).
+/// under one check (2026-10-24).
 pub const CHECKS: u32 = 100;
 
 /// A call that didn't return.
@@ -82,14 +81,13 @@ impl Sandbox {
     /// A runtime under the limits, with a context of QuickJS-ng's base objects and three of
     /// rquickjs's intrinsics: `Eval`, which compiling a profile's write functions needs,
     /// `RegExp`, and `Promise`. Without `Promise`, an async function or `Array.fromAsync` leaves
-    /// an object behind that makes QuickJS-ng abort the process when the runtime is dropped
-    /// (record/areas/plugins/log.md, 2026-10-24). The context then loses `Math.random`, which
-    /// QuickJS-ng seeds from the wall clock, and `Promise`, `AsyncDisposableStack`, and
-    /// `queueMicrotask`, since a write function returns before the loop's next input and nothing
-    /// runs a job queued behind it. What's left is exactly what
-    /// src/engines/profile-engine/javascript/sandbox.json lists, which level 1 of the profile
-    /// format types write functions by: no `Date`, `performance`, `WeakRef`, `Map`, `Set`, or
-    /// `Promise`.
+    /// an object behind that makes QuickJS-ng abort the process when the runtime is dropped. The
+    /// context then loses `Math.random`, which QuickJS-ng seeds from the wall clock, and
+    /// `Promise`, `AsyncDisposableStack`, and `queueMicrotask`, since a write function returns
+    /// before the loop's next input and nothing runs a job queued behind it. What's left is
+    /// exactly what src/engines/profile-engine/javascript/sandbox.json lists, which level 1 of
+    /// the profile format types write functions by: no `Date`, `performance`, `WeakRef`, `Map`,
+    /// `Set`, or `Promise`.
     pub fn new() -> Sandbox {
         let runtime = rquickjs::Runtime::new().expect("QuickJS-ng should start a runtime");
         runtime.set_memory_limit(MEMORY);

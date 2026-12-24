@@ -1,7 +1,6 @@
 //! Pointer sync, the feature that plays one pilot's presses and drags on a synced display, an
 //! instrument the profile's `displays` names, on the crew's copies of that display, and locks
-//! those displays while a press there can't be synced
-//! (record/areas/pointer-sync/01-pointer-sync.md).
+//! those displays while a press there can't be synced.
 //!
 //! Its panel module, `pointer-sync`, captures each gesture in its panel and plays the crew's
 //! there. This crate sends each message the module captured on the cockpit stream, keyed by
@@ -12,7 +11,7 @@
 //! such as `FCP` opts in the A220's four FCPs, `FCP|type=vs` to `FCP|type=speed`, which only
 //! the query tells apart. So a key whose query carries the livery, as the A220's
 //! `DisplayUnits|config=N324DU` does, plays nothing on another livery, a known limit (user,
-//! 2026-10-25; record/areas/pointer-sync/log.md).
+//! 2026-10-25).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
@@ -132,8 +131,7 @@ impl PointerSync {
         // Any catch-up but preflight's end's skips gestures, since its displays may show other
         // pages than the ones a gesture was made on. Preflight's end's skips none, since
         // neither cockpit's displays were touched in preflight, so the pilot flying's first
-        // presses play once its writes are made
-        // (record/areas/pointer-sync/01-pointer-sync.md, "Playing a gesture").
+        // presses play once its writes are made.
         if cx.read::<CockpitStream>().catching_up() == Some(false) {
             return Answer::Skipped;
         }
@@ -245,9 +243,9 @@ mod tests {
     use messages::session::Control;
 
     /// A drag sends about 30 moves a second, so at about 100 bytes each, the design's estimate,
-    /// it costs about 3 KB/s before packet headers, and 120 bytes, 3.6 KB/s, is past "about"
-    /// (record/areas/pointer-sync/01-pointer-sync.md, "Budgets"). Pilot IDs, in the sender, the
-    /// clock's two counters, and the control value, take 64 of the bytes.
+    /// it costs about 3 KB/s before packet headers, and 120 bytes, 3.6 KB/s, is past "about".
+    /// Pilot IDs, in the sender, the clock's two counters, and the control value, take 64 of
+    /// the bytes.
     #[test]
     fn a_moves_cockpit_message_is_about_100_bytes() {
         let me = Origin {

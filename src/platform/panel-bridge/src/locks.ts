@@ -1,7 +1,7 @@
 // The bridge's locks, which keep a pilot's presses off a display while pointer sync can't sync
 // them. Each is an overlay over one display's rect, on top of everything in the panel, that
-// takes the presses meant for the display (record/areas/pointer-sync/01-pointer-sync.md,
-// "Locks"; record/areas/architecture/02-code-map.md, "What the bridge owns").
+// takes the presses meant for the display (record/areas/architecture/02-code-map.md, "What the
+// bridge owns").
 //
 // Anything in the pilot's input path must fail open, since a lock left standing takes every
 // press on the display, as FS Copilot's probe that wrapped a sim API left an aircraft's clicks
@@ -158,7 +158,7 @@ export class Locks {
    * HTML_UI/FsCopilot/overlay.js, `hitTest`). That Coherent GT applies the style before
    * `elementFromPoint` runs is unverified: the cases in the sim passed, but heard each event on the
    * document, where one fired at the lock lands too, so a check that logs each played event's
-   * target settles it (record/areas/pointer-sync/01-pointer-sync.md, the note at its top).
+   * target settles it.
    */
   hitTest(x: number, y: number): Element | null {
     const shown = this.overlays.filter((o) => o.el !== null)

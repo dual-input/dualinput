@@ -1,8 +1,7 @@
 //! Pointer sync's messages. A gesture is one press or drag on a synced display, an instrument the
 //! profile's `displays` names, from a button's down to its up, and it goes to the crew as it
 //! happens, each of its messages a cockpit message keyed by the display. Beside it are the panel
-//! module's messages to its feature and back, and the visible lock's slice
-//! (record/areas/pointer-sync/01-pointer-sync.md).
+//! module's messages to its feature and back, and the visible lock's slice.
 //!
 //! A gesture travels in postcard on the cockpit stream and in JSON between the core and its
 //! panels, so its enum keeps serde's default tagging, which both read; an internally tagged

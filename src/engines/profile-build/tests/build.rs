@@ -107,7 +107,7 @@ fn a_function_reading_a_key_one_variant_lacks_fails_at_its_line() {
 }
 
 /// An `instrument()` entry's value is a number, or text with `'string'`, so a function compares
-/// it as one with no conversion (record/areas/plugins/01-plugins.md, "Its values").
+/// it as one with no conversion.
 #[test]
 fn an_instrument_entry_is_typed_as_a_number_or_with_string_as_text() {
     let entry = |watch: &str, body: &str| {

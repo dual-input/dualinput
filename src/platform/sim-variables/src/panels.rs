@@ -1,6 +1,5 @@
 //! The rules that give the two panel modules their panels, what the modules tell the core, and
-//! the paths the `instrument-reads` module reads (record/areas/plugins/01-plugins.md, "Reading it
-//! in the panel").
+//! the paths the `instrument-reads` module reads.
 
 use std::collections::BTreeMap;
 

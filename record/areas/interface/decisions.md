@@ -5,6 +5,7 @@ The apps' design in this area confirms each one, changes it, or drops it, as [st
 Its decisions about the EFB app, the banner, the kit their pages draw with, and Dual Input's icon moved into the [project memory](https://github.com/dual-input/memory) on 2026-12-18, under [EFB app](https://github.com/dual-input/memory/blob/main/parts/efb-app.md), so a link to one of them finds no heading here: `node tools/memory.ts part efb-app` lists them, and `node tools/memory.ts search <words>` finds what one said.
 Its decision that Go to runs through the menu script, so BlurPage stays, moved the same day, to [why the world map's requests go through a script in the menu](https://github.com/dual-input/memory/blob/main/notes/decisions/why-do-the-world-maps-requests-go-through-a-script-in-the-menu.md), under [the menu](https://github.com/dual-input/memory/blob/main/parts/sim/menu.md).
 Its decisions on Join and the take-control button moved on 2026-12-24, to [how Join sets up a joiner's flight](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-join-set-up-a-joiners-flight.md) and [how a pilot takes control](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-a-pilot-take-control.md).
+Its decision on how a locked display looks moved the same day, to [when a display locks](https://github.com/dual-input/memory/blob/main/notes/how-it-works/when-does-a-display-lock.md).
 The ones left here are about other parts of Dual Input, and move with those parts.
 
 ## The Coherent GT check covers the CSS we ship into the sim
@@ -99,20 +100,6 @@ Numbered as [decision 057](../../decisions/057-traffic-and-atc-are-two-roles.md)
   This changes [the home folder's path](../recording/01-recording-and-bug-reports.md#the-home-folders-path) and [the recording rule](../product/03-v1-scope.md#recording-and-bug-reports) of 2026-10-23, and [stage 11b](../build/plan.md#11b-the-apps) builds it.
   Settled by the user on 2026-10-25.
 - **Because:** a display name equal to the username would otherwise be scrubbed, and display names make a crew's recordings readable to us.
-
-## A visible lock is a red-orange layer with its words, and the warning a gray one that blocks nothing
-
-- **Decided:** each lock is a layer over the whole display, the bridge's overlay in [what the bridge owns](../architecture/02-code-map.md#what-the-bridge-owns), as stage 19 built it ([pointer sync log](../pointer-sync/log.md#2026-10-25-stage-19-builds-pointer-sync-and-a-pfs-press-made-before-the-pms-catch-up-ask-reaches-the-pf-drops-on-the-pm); read in `src/platform/panel-bridge/src/locks.ts`, `RED_ORANGE`, `GRAY`, and `WARNING`):
-  - A visible lock is red-orange at 60% opacity, with its words in white at its center: "Lost the connection to the pilot flying. Take control to keep flying, or wait for the connection to come back." while this machine has no link up to the PF, and "Catching up with the pilot flying's cockpit. This display unlocks when it's done." while it replays or catches up.
-  - Once the core has been silent for 8s, a visible lock turns into the warning, a gray layer at 55% opacity that blocks nothing and has no button, which says "Dual Input stopped responding, so presses on this display aren't shared with the other pilot." until the core speaks again or its socket closes.
-  - The unseen lock paints nothing, since the other pilot's figure at the display shows who's pressing, and a press it blocks flashes it red-orange at 60% until the press's up.
-
-  Settled by the user on 2026-10-17 and 2026-10-25, and kept on 2026-11-23 over the veil settled on 2026-11-01.
-- **Because:**
-  - Anything in the pilot's input path must fail open, so the warning lets every press through to the display ([CLAUDE.md](../../../CLAUDE.md#before-writing-code-that-runs-in-a-panel)).
-  - The user kept what stage 19 built over the veil, which no stage built (user, 2026-11-23).
-- **Leaves out:** the veil of 2026-11-01, which no stage built: a see-through hatched layer tinted for each lock, under a banner-style card with an icon, a title naming the PF, and a message; a Dismiss on the warning's card, sent to every display by a CommBus event; and a flash in our error red at 55% opacity.
-  Its frames stay in `experiments/areas/interface/bench/src/frames/locks.tsx`.
 
 ## The profile format gains a name, a status, and an entry's notes
 

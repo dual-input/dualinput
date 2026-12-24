@@ -1,6 +1,5 @@
-# The A220's ND and an input event, for the cases in the sim of state sync and pointer sync
-# (record/areas/pointer-sync/01-pointer-sync.md): `DisplayUnits` is a bare identifier, since the
-# key carries the livery.
+# The A220's ND and an input event, for the cases in the sim of state sync and pointer sync:
+# `DisplayUnits` is a bare identifier, since the key carries the livery.
 maker: Synaptic Simulations
 name: A220 session check
 status: experimental

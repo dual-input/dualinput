@@ -1,8 +1,7 @@
 // Sim variables' panel module that reads the values a gauge keeps only in its JavaScript, which a
-// profile's `instrument()` names (record/areas/plugins/01-plugins.md, "Reading it in the panel").
-// It only reads, each read in a try, and installs no listener or wrapper, so nothing of it sits
-// in the pilot's input path, and a gauge whose read throws keeps running. It runs in Coherent GT,
-// so it keeps to ES2017, and esbuild compiles it to es2017.
+// profile's `instrument()` names. It only reads, each read in a try, and installs no listener or
+// wrapper, so nothing of it sits in the pilot's input path, and a gauge whose read throws keeps
+// running. It runs in Coherent GT, so it keeps to ES2017, and esbuild compiles it to es2017.
 
 import type { Fallback } from "../../../../engines/messages/ts/sim-variables/Fallback.ts"
 import type { FromInstrumentReads } from "../../../../engines/messages/ts/sim-variables/FromInstrumentReads.ts"
@@ -20,9 +19,8 @@ export const NAME = "instrument-reads"
 
 /**
  * How often the module reads every path, a starting value: well inside the 1.5s the sync engine waits for a write to
- * show (record/areas/plugins/01-plugins.md, "Reading it in the panel"). `EVERY_MS` in
- * src/features/authoring/panel/src/inspector.ts walks the instrument inspector's lists at the same pace, so change both
- * together.
+ * show. `EVERY_MS` in src/features/authoring/panel/src/inspector.ts walks the instrument inspector's lists at the same
+ * pace, so change both together.
  */
 const EVERY_MS = 250
 
@@ -38,10 +36,9 @@ type Path = { number: number; element: Element; steps: string[]; text: boolean; 
 /**
  * Walks a dotted path from `start`. Each step must be an own data property of the object before
  * it, so a path stays in the gauge's own data, the fields its constructor set, and calls no
- * accessor (record/areas/plugins/01-plugins.md, "What a path reaches"). `instrument_path` in
- * src/engines/profile-engine/src/names.rs takes a path of names separated by dots, and `read` and
- * `names` in src/features/authoring/panel/src/inspector.ts make the same test and leave out a
- * field whose name holds a dot, so change all three together.
+ * accessor. `instrument_path` in src/engines/profile-engine/src/names.rs takes a path of names
+ * separated by dots, and `read` and `names` in src/features/authoring/panel/src/inspector.ts make
+ * the same test and leave out a field whose name holds a dot, so change all three together.
  *
  * Where a path meets `null` or `undefined`, at any step or at its end, as a path to a page's tab
  * does on a page with no tabs, it reads its `instrument()`'s `.fallback()` value if it has one,
@@ -64,8 +61,7 @@ function walk(start: unknown, steps: string[], fallback: Fallback | null): unkno
 /**
  * What a path read, as its entry holds it: a number entry takes a finite number, or 1 or 0 for a
  * boolean, and a text entry a string, since a write function compares the value as the type its
- * entry declares, and a reading of the other kind is an error (record/areas/plugins/01-plugins.md,
- * "Its values").
+ * entry declares, and a reading of the other kind is an error.
  */
 function reading(value: unknown, text: boolean): Reading {
   const found = value === null ? "null" : typeof value

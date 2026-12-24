@@ -215,7 +215,7 @@ fn name_call(value: &outline::Token) -> Option<String> {
 /// What an `instrument()` reads, and what it reads where its path meets null or undefined: its
 /// fallback, or an error, with the `.fallback()` that would read a value there, since a gauge can
 /// leave a field `undefined` on a page that doesn't show it, and the error leaves the entry with
-/// no reading (record/areas/plugins/01-plugins.md, "Its values").
+/// no reading.
 fn instrument(text: bool, fallback: Option<&Fallback>) -> String {
     let reads = if text { "text" } else { "a number" };
     let there = match fallback {

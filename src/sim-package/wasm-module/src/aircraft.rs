@@ -327,9 +327,8 @@ impl Sim for Aircraft {
     /// With the pilot on foot, the Events API's event reaches the pilot, so a crew member outside
     /// saw no aileron move in a control check, and the event goes through SimConnect to the
     /// aircraft's own object ID, which moved its controls, the core's mask on these events
-    /// registered or not (measured on MSFS 2024, 2026-12-17, record/areas/avatars/log.md, "With
-    /// the pilot on foot, object 0 is the pilot"). `Follow` freezes the aircraft in the same
-    /// frame, whose send asks for that ID.
+    /// registered or not (measured on MSFS 2024, 2026-12-17). `Follow` freezes the aircraft in the
+    /// same frame, whose send asks for that ID.
     fn key(&mut self, key: Key, value: i32) {
         if self.on_foot() && self.send(axis_event(key).0, value as u32) {
             return;
@@ -357,10 +356,8 @@ impl Sim for Aircraft {
 
     /// The camera through the Camera API, whose `FsCameraData` carries the same angles as
     /// `SimConnect_CameraGet`'s answer: the pitch in `pbh.p`, the yaw in `pbh.b`, and the roll
-    /// in `pbh.h` (measured on MSFS 2024, 2026-11-17, record/areas/avatars/log.md, "Inside our
-    /// module, before the routines write, a following machine's camera reads at the eye in every
-    /// referential"). Its `fov` passes through as `SimConnect_CameraGet`'s view's height in
-    /// radians, which is unverified for this API.
+    /// in `pbh.h` (measured on MSFS 2024, 2026-11-17). Its `fov` passes through as
+    /// `SimConnect_CameraGet`'s view's height in radians, which is unverified for this API.
     fn camera(&mut self, referential: u32) -> Option<CameraRead> {
         let referential_id = i32::try_from(referential).ok()?;
         // SAFETY: FsCameraData holds numbers alone, which zeros fill.
@@ -424,8 +421,7 @@ impl Sim for Aircraft {
     /// gives them both an event that names no object, as `fsEventsTriggerKeyEvent`'s, and one sent
     /// to object 0, which `SimConnect.h` calls `SIMCONNECT_OBJECT_ID_USER_AIRCRAFT`. Either held
     /// the avatar and left the aircraft's flags as they were, and the event sent to the
-    /// aircraft's own object ID froze the aircraft alone (measured on MSFS 2024, 2026-12-17,
-    /// record/areas/avatars/log.md, "With the pilot on foot, object 0 is the pilot").
+    /// aircraft's own object ID froze the aircraft alone (measured on MSFS 2024, 2026-12-17).
     ///
     /// So each send asks for the ID again, since the last answer may be of an aircraft that's
     /// gone, and the host sends again each frame until the flag reads on, which takes it two

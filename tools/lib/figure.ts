@@ -29,10 +29,9 @@ export const OUTFIT_OBJECT = `SimObjects/Misc/${OUTFIT_TITLE}`
 
 /**
  * The most each level of detail draws. LOD00 draws a figure in the cockpit, an arm's length from
- * the other pilot, so it takes what the viewer showed stops its curves looking faceted
- * (record/areas/avatars/log.md, "The figure's closest level of detail"). LOD01 and LOD02 stay
- * under what Asobo's characters allow at those levels, 7,500 and 2,500 triangles (read in the
- * MSFS 2024 SDK, LodProcessingPresets/Characters.xmlod).
+ * the other pilot, so it takes what the viewer showed stops its curves looking faceted. LOD01
+ * and LOD02 stay under what Asobo's characters allow at those levels, 7,500 and 2,500 triangles
+ * (read in the MSFS 2024 SDK, LodProcessingPresets/Characters.xmlod).
  */
 export const BUDGET: Record<string, { triangles: number; draws: number }> = {
   LOD00: { triangles: 62_000, draws: 80 },

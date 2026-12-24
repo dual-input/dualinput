@@ -14,8 +14,7 @@ use crate::v3::{self, V3};
 use crate::{Avatars, ray};
 
 /// A ray meets nothing farther than this, in meters: on foot the pilot clicked the exterior
-/// from up to 11.3m (measured on MSFS 2024, 2026-10-03, record/areas/avatars/log.md, "On
-/// foot outside, the click ray lands within 1cm on the exterior").
+/// from up to 11.3m (measured on MSFS 2024, 2026-10-03).
 const MOST: f32 = 20.0;
 /// A right press counts as a click when it came up within 300ms, with the cursor under 5px
 /// and the mouse under 20 counts from where it went down, as our probes p20, p25, and p27

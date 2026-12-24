@@ -6,11 +6,10 @@
 //! requires `MSFT_texture_dds`, and its normals, texture coordinates, and colors are signed
 //! bytes and shorts that core glTF allows only as `normalized` or under
 //! `KHR_mesh_quantization`, which MSFS's files don't declare, where `gltf` 1.4.1's readers end
-//! in `unreachable!()` (record/areas/avatars/log.md, 2026-10-17). A ray needs none of those:
-//! it needs each vertex's position, which these files store as plain floats, and the indices.
-//! So this reader reads positions, indices, and animations alone, and refuses any layout of
-//! them it doesn't name, and an extension the file requires that could change them, rather
-//! than misread a file.
+//! in `unreachable!()`. A ray needs none of those: it needs each vertex's position, which these
+//! files store as plain floats, and the indices. So this reader reads positions, indices, and
+//! animations alone, and refuses any layout of them it doesn't name, and an extension the file
+//! requires that could change them, rather than misread a file.
 //!
 //! It reads no file: whoever runs it hands it the JSON, then each buffer `Document::buffers`
 //! names.

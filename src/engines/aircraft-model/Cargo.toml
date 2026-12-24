@@ -5,9 +5,8 @@ edition.workspace = true
 publish = false
 
 # quick-xml reads the behavior files, where roxmltree refuses the Comanche's
-# A2A_Templates.xml for a `#` in its element names (record/areas/avatars/log.md, 2026-10-17);
-# its default features are empty. postcard and bytemuck lay the built model out as one
-# buffer the core's loop reads in place.
+# A2A_Templates.xml for a `#` in its element names; its default features are empty. postcard
+# and bytemuck lay the built model out as one buffer the core's loop reads in place.
 [dependencies]
 bytemuck = { version = "1.25.2", features = ["derive"] }
 msfs-gltf = { path = "../msfs-gltf" }

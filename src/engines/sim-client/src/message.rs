@@ -117,14 +117,11 @@ pub struct Camera {
     pub referential: u32,
     /// In degrees. `SIMCONNECT_DATA_PBH` names its fields Pitch, Bank, and Heading, but its
     /// Bank carries the yaw and its Heading the roll, so they're read here by what they
-    /// carry (measured on MSFS 2024, 2026-10-03, record/areas/avatars/log.md,
-    /// "SimConnect_CameraGet gives where the pilot looks, with ChasePlane driving the camera
-    /// or not").
+    /// carry (measured on MSFS 2024, 2026-10-03).
     pub pitch: f32,
     pub yaw: f32,
     pub roll: f32,
-    /// The view's height, in radians (measured on MSFS 2024, 2026-10-03,
-    /// record/areas/avatars/log.md, "The ray through the cursor needs no calibration").
+    /// The view's height, in radians (measured on MSFS 2024, 2026-10-03).
     pub fov: f64,
 }
 

@@ -511,8 +511,7 @@ fn beside(s: &Snapshot, forward: f64, right: f64) -> Snapshot {
 
 /// Go to's first case in the sim: the world map loads the joiner's aircraft facing 111° true and
 /// stands the pilot on foot by its door, and the pilot flying is parked facing 300° true, so the
-/// placement turns the aircraft 171° (record/areas/avatars/log.md, "Join's turn to the pilot
-/// flying's heading stood a joiner on foot inside the wing").
+/// placement turns the aircraft 171°.
 #[test]
 fn a_joiner_on_foot_beside_the_aircraft_keeps_their_spot_through_the_placements_turn() {
     let stand = Snapshot {

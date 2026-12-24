@@ -5,9 +5,9 @@
 //! We build our own rather than take `bvh`, `obvhs`, or `parry3d`: `bvh` turns on rayon by
 //! default and takes about 415 MB at 2.6 million triangles, `obvhs` reads the clock in one of
 //! its builders, and `parry3d` brings more than 10 crates, while the loop's Clippy rules see
-//! inside none of them (record/areas/avatars/log.md, 2026-10-17). The BVH is the usual binned
-//! surface-area one: each split is the one of 12 planes along a box's longest axis that
-//! costs the least, counting each child's triangles by its box's surface area.
+//! inside none of them (2026-10-17). The BVH is the usual binned surface-area one: each split is the one
+//! of 12 planes along a box's longest axis that costs the least, counting each child's
+//! triangles by its box's surface area.
 //!
 //! A cast reads its nodes and triangles through `Mesh`, so they can sit in a flat buffer that
 //! the core's loop reads in place.

@@ -82,8 +82,7 @@ pub(crate) fn keeps(seat: &Place, camera: V3) -> bool {
 /// pilot had. With no seats there's no box, so every camera in the aircraft counts as inside,
 /// and the figure is a head at the camera, in an outside view too. Read as outside, a pilot
 /// back from a walkaround stayed a figure on foot in front of their own seat (measured on MSFS
-/// 2024, 2026-12-05, record/areas/avatars/log.md, "Preflight's freeze held the pilot's avatar
-/// on foot, and with no model or seats to read, a pilot who sat down stayed a figure on foot").
+/// 2024, 2026-12-05).
 pub(crate) fn inside_seats(seats: &[Place], camera: V3) -> bool {
     if seats.is_empty() {
         return true;

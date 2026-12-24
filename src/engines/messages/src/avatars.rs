@@ -12,7 +12,7 @@ use crate::session::MatchItem;
 
 /// Whether this machine read the aircraft's models, the match check's item, at the `info`
 /// level: a pilot whose machine can't learns before the flight why their clicks bring no
-/// hand (user, 2026-10-25; record/areas/avatars/log.md).
+/// hand (user, 2026-10-25).
 pub const MODEL: MatchItem<ModelRead> = MatchItem::new(5);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -62,8 +62,7 @@ pub const FIGURE: RoutineId = RoutineId {
 /// `location` uses, so one aircraft drawn a little apart on two machines still has the figure
 /// in the same place on it. A figure on foot stands on the earth instead, since a following
 /// machine draws a moving aircraft 400ms behind, and in its frame a pilot standing still
-/// would slide along with it (record/areas/avatars/log.md, "A figure on foot stands at its
-/// pilot's place on the earth").
+/// would slide along with it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Pose {
     /// When the sender made it, in µs on its counter, which orders one sender's poses.

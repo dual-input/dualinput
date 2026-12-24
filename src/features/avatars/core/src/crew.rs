@@ -17,8 +17,7 @@ use crate::figures::{self, Drawn, Look};
 use crate::{Avatars, Settings, seats};
 
 /// A pose goes out at most this often, in µs, the tick of the probes whose figure our test
-/// pilot judged good (measured on MSFS 2024, 2026-10-03, record/areas/avatars/log.md, "In the
-/// right seat, the figure's hands followed the yoke rules").
+/// pilot judged good (measured on MSFS 2024, 2026-10-03).
 const EVERY: u64 = 33_000;
 /// And at least this often, so a link that comes up has the whole figure within a second.
 const AT_LEAST: u64 = 1_000_000;

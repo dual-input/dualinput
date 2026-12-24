@@ -107,7 +107,7 @@ impl World {
     /// does the same: on a following machine, its camera stayed where the pose before
     /// `Follow`'s write put it, so a read after the write landed one frame of the aircraft's
     /// travel behind the eye, and a read during a routine's frame at it (measured on MSFS 2024,
-    /// 2026-11-17, record/areas/avatars/log.md).
+    /// 2026-11-17).
     pub(crate) fn place_camera(&mut self) {
         self.camera_placed = self
             .cameras
@@ -260,8 +260,7 @@ impl World {
     }
 
     /// Creates an object of the SimObject `title`, which its `A:TITLE` reads, as the C152's
-    /// seat object's reads `SEAT_C152_Pilot` (measured on MSFS 2024, 2026-10-02,
-    /// record/areas/avatars/log.md, "Seat objects place the other pilot in the cockpit"), and an
+    /// seat object's reads `SEAT_C152_Pilot` (measured on MSFS 2024, 2026-10-02), and an
     /// aircraft's `A:ATC ID` its tail.
     pub(crate) fn create(
         &mut self,

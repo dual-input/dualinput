@@ -293,14 +293,13 @@ impl<K: Clone> Client<K> {
 
     /// Reads `vars` once on each object of `kind` within `radius` meters of the pilot's
     /// aircraft, such as every object within 50m, which lists the C152's seat objects
-    /// `SEAT_C152_Pilot` and `SEAT_C152_Pax` (measured on MSFS 2024, 2026-10-02,
-    /// record/areas/avatars/log.md, "Seat objects place the other pilot in the cockpit"). The
-    /// sim answers once for each object, each answer naming its object and its number among
-    /// them, and carries no mark of its poll but the request, so each poll takes a request of
-    /// its own, and an answer that comes after the next poll still names its own (read in the FS
-    /// Copilot fork, `FsCopilot/Simulation/TrafficDefinitions.cs`, `TrafficReq`). A poll is
-    /// forgotten at its last answer, or once `OPEN_POLLS` newer ones wait. Returns the request
-    /// its answers carry, and the calls that make it.
+    /// `SEAT_C152_Pilot` and `SEAT_C152_Pax` (measured on MSFS 2024, 2026-10-02). The sim
+    /// answers once for each object, each answer naming its object and its number among them,
+    /// and carries no mark of its poll but the request, so each poll takes a request of its own,
+    /// and an answer that comes after the next poll still names its own (read in the FS Copilot
+    /// fork, `FsCopilot/Simulation/TrafficDefinitions.cs`, `TrafficReq`). A poll is forgotten at
+    /// its last answer, or once `OPEN_POLLS` newer ones wait. Returns the request its answers
+    /// carry, and the calls that make it.
     pub fn poll(&mut self, by: &K, kind: i32, radius: u32, vars: &[Var]) -> (u32, Vec<Op>) {
         let (definition, mut ops) = self.definition(by, vars, true);
         let request = take(&mut self.next.request);
@@ -721,10 +720,8 @@ impl<K: Clone> Client<K> {
 /// The name SimConnect takes for a variable, so `A:TITLE` is `TITLE`, while `L:` stays on.
 /// SimConnect reads an environment variable with no prefix too, so `E:IS AVATAR` is `IS AVATAR`,
 /// and it answers `NAME_UNRECOGNIZED` to the prefix, which left a pilot on foot seated (measured
-/// on MSFS 2024, 2026-11-05, record/areas/avatars/log.md, "The session in the sim: the figure
-/// spawns and sits, the sim sizes it by its 2.57m at-rest sphere, and a pilot on foot read as
-/// seated"). `bare` in src/engines/stand-in-sim/src/sim.rs does the same, so change both
-/// together.
+/// on MSFS 2024, 2026-11-05). `bare` in src/engines/stand-in-sim/src/sim.rs does the same, so
+/// change both together.
 fn var_name(name: &str) -> &str {
     name.strip_prefix("A:")
         .or_else(|| name.strip_prefix("E:"))

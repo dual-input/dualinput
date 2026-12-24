@@ -323,7 +323,7 @@ test("a joiner 10m from the pilot flying's stand is written there at once, turne
   await load(a.core, BARON)
   place(a, { still: true })
   await until(a, (s) => mine(s)?.in_flight === true, "in the flight")
-  // Adam's aircraft loads facing north, and he stands on foot by its door, 1m behind its reference point and 3m to its right, facing 200°, as Go to's case in the sim stood a joiner whose aircraft the placement turned (record/areas/avatars/log.md, "Join's turn to the pilot flying's heading stood a joiner on foot inside the wing").
+  // Adam's aircraft loads facing north, and he stands on foot by its door, 1m behind its reference point and 3m to its right, facing 200°, as Go to's case in the sim stood a joiner whose aircraft the placement turned.
   const loaded = { east: 10, heading: 0 }
   place(b, { ...loaded, still: true })
   const door = beside(loaded, -1, 3)

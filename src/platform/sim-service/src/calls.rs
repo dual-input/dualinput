@@ -249,9 +249,7 @@ impl Sim<'_, '_> {
     ///
     /// The platform reads the camera in our WASM module, through its routine `Camera`, rather
     /// than through `SimConnect_CameraGet`, which on a following machine read it one frame of
-    /// the aircraft's travel behind the pilot's eye (measured on MSFS 2024, 2026-11-17,
-    /// record/areas/avatars/log.md, "2026-11-17: Inside our module, before the routines write, a
-    /// following machine's camera reads at the eye in every referential").
+    /// the aircraft's travel behind the pilot's eye (measured on MSFS 2024, 2026-11-17).
     pub fn cameras(&self) -> Handle {
         let (handle, origin) = self.origin();
         self.cx.call(SimService::cameras_for, origin);

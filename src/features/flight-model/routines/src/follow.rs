@@ -296,10 +296,8 @@ impl Own {
 /// turn to the pilot flying's heading swung the 58P's left wing over a pilot, who then couldn't
 /// walk. So the avatar turns about the aircraft's position by the aircraft's turn, and shifts with
 /// it. Its altitude stays, and so does its facing, since a write of the avatar's heading didn't
-/// turn it (measured on MSFS 2024, 2026-12-06, record/areas/avatars/log.md, "Join's turn to the
-/// pilot flying's heading stood a joiner on foot inside the wing"). It moves a seated pilot's
-/// avatar too, with no read of `E:IS AVATAR`, since that avatar, parked in the aircraft, keeps its
-/// spot in it the same way.
+/// turn it (measured on MSFS 2024, 2026-12-06). It moves a seated pilot's avatar too, with no read
+/// of `E:IS AVATAR`, since that avatar, parked in the aircraft, keeps its spot in it the same way.
 fn carry_avatar(names: &Names, to: &Snapshot, want: &mut Wants) {
     let (Some(from), Some(avatar)) = (names.read(want), names.position(AVATAR, want)) else {
         return;

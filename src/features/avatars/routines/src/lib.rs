@@ -10,8 +10,7 @@
 //! aircraft's frame, from the aircraft's pose with its pitch and bank taken out, so its up is
 //! the earth's. It writes a joint only when it moved past what shows, and the figure's place
 //! only when it moved, since drawing and animating changed joints is what a figure costs a
-//! frame (user, 2026-10-25; record/areas/avatars/log.md, "Each figure poses from its own
-//! object's variables").
+//! frame (user, 2026-10-25).
 
 // A panic in our module puts it in the sim's `DIRTY` state, and the sim stops running it, so
 // one routine's bug would stop every routine (record/areas/architecture/02-code-map.md, "When
@@ -290,9 +289,7 @@ impl Routine for Figure {
 /// and no lead, a frame behind. The place the core feeds, on the spring, left it 150ms behind,
 /// 31cm at 2 m/s. A lead of a frame closed that gap, but the avatar stops dead within a frame,
 /// with no sign of it a frame sooner in its place or its speed, so the figure took one step too
-/// many at every stop and snapped back (measured on MSFS 2024, 2026-11-05,
-/// record/areas/avatars/log.md, "A pilot's own figure on foot stands on its avatar, a frame
-/// behind").
+/// many at every stop and snapped back (measured on MSFS 2024, 2026-11-05).
 fn on_own_feet(s: &FigureState) -> bool {
     s.own != 0 && s.pose.body == BODY_ON_FOOT
 }

@@ -140,9 +140,7 @@ fn yoke(model: &Model, aircraft: &Aircraft, node: u32, grips: [Vec3; 2]) -> Opti
 
 /// Where a hand's center goes for a grip at `grip`: one hand's radius out from where the line
 /// from the seat's eye on that side meets the horn, since the marked nodes sit inside the
-/// horns, and a hand placed on them sank into the yoke (measured on MSFS 2024, 2026-10-03,
-/// record/areas/avatars/log.md, "One hand holds the yoke through its whole travel, posed from
-/// the aircraft's own code, while the other taps and they swap by side").
+/// horns, and a hand placed on them sank into the yoke (measured on MSFS 2024, 2026-10-03).
 fn spot(model: &Model, aircraft: &Aircraft, left: bool, grip: Vec3) -> Vec3 {
     let eye = aircraft
         .eyes

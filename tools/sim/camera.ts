@@ -159,9 +159,7 @@ async function cases(c: Session): Promise<void> {
   await moduleTimes(c, "Lead, Figure, and Camera, on the stand")
 
   // On foot, `Camera` reports only when the sim gives both referentials. A main wheel, since
-  // aircraft-model leaves the 58P's nose gear stowed, as its file stores it
-  // (record/areas/avatars/log.md, "2026-11-17: With the camera read in our module, a pilot
-  // following in flight keeps their seat and their click lands on the switch").
+  // aircraft-model leaves the 58P's nose gear stowed, as its file stores it.
   say("\n=== On foot")
   await step(c, "Get out of the aircraft on foot and walk up to the left main wheel, under the left wing. Press Page Up when you're there.", 5 * 60_000)
   const footHand = await click(c, "Click the left main wheel's tire once now.")

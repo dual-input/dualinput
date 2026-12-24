@@ -703,8 +703,7 @@ impl Sim {
 
     /// A request's values, each after its datum's ID when `tagged`, or `None` for an object the
     /// sim doesn't hold. A by-type read's answer has no tags, as the sim's has none (measured on
-    /// MSFS 2024, 2026-11-05, record/areas/avatars/log.md, "A click that took the focus from
-    /// the sim left a figure's hand out, and the rest of the session passed").
+    /// MSFS 2024, 2026-11-05).
     fn data(
         &self,
         connection: Connection,

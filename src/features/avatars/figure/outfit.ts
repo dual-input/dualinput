@@ -7,8 +7,7 @@
 // crew's figures. So the model is a real one, attached to the sim's skeleton, that's too small to
 // see. A model with no mesh loaded forever in Customize Identity, and so did a lone triangle with no
 // skeleton, which also sank the pilot into the runway on a walkaround (measured on MSFS 2024,
-// 2026-12-15, record/areas/avatars/log.md, "An outfit with a tiny mesh on the sim's skeleton hides
-// the sim's avatar").
+// 2026-12-15).
 
 /** The outfit's part, its picture, and its model all take this name, which src/features/avatars/outfit/ spells too, so change them together. */
 export const OUTFIT_TITLE = "DUALINPUT_FIGURE_INVISIBLE"

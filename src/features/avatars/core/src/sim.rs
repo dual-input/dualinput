@@ -30,8 +30,7 @@ fn pose_vars() -> [Var; 6] {
 }
 
 /// The avatar on foot: its place, its facing, and whether it crouches, which its own object
-/// gives every sim frame (measured on MSFS 2024, 2026-10-02, record/areas/avatars/log.md,
-/// "The avatar's own object ID gives its position, speed, and facing every sim frame").
+/// gives every sim frame (measured on MSFS 2024, 2026-10-02).
 fn avatar_vars() -> [Var; 5] {
     [
         Var::number("A:PLANE LATITUDE", "degrees"),

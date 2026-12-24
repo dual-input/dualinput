@@ -3,8 +3,7 @@
 //! from those reads.
 //!
 //! Both run inside the sim's frame, since a write from outside the sim stutters in a moving
-//! cockpit (measured on MSFS 2024, 2026-10-03, record/areas/avatars/log.md, "Writes from
-//! outside the sim place an object in a moving cockpit but can't hold it still").
+//! cockpit (measured on MSFS 2024, 2026-10-03).
 
 // A panic in our module puts it in the sim's `DIRTY` state, and the sim stops running it, so
 // one routine's bug would stop every routine (record/areas/architecture/02-code-map.md, "When

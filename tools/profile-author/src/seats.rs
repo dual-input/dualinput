@@ -63,8 +63,7 @@ const SELECTED: u32 = 0;
 const OTHER: u32 = 1;
 
 /// Seat objects lie within this many meters of the aircraft, where p03 listed the C152's
-/// (measured on MSFS 2024, 2026-10-02, record/areas/avatars/log.md, "Seat objects place the
-/// other pilot in the cockpit").
+/// (measured on MSFS 2024, 2026-10-02).
 const NEAR: u32 = 50;
 
 /// How long the tool takes the sim's answers to the read of every object near, one answer
@@ -509,9 +508,8 @@ pub fn run(file: ProfileFile) -> Result<(), String> {
 /// The seat objects near the aircraft, which p21 told from the other objects by their titles'
 /// `SEAT_`, each with its title and its place in the aircraft's frame, through the aircraft's
 /// pose. In flight the sim reports a seat object a frame behind the aircraft, about 2m at
-/// 100 kt, so a seat object seeds a seat well only while the aircraft stands still (measured
-/// on MSFS 2024, 2026-10-03, record/areas/avatars/log.md, "Led by one frame, a WASM-written
-/// figure sits in the seat of a flying aircraft").
+/// 100 kt, so a seat object seeds a seat well only while the aircraft stands still (measured on
+/// MSFS 2024, 2026-10-03).
 fn seat_objects(cockpit: &mut Cockpit) -> Result<Vec<(String, Vec3)>, String> {
     let vars = [
         Var::text("A:TITLE"),
@@ -1080,9 +1078,8 @@ mod tests {
         assert_eq!(back.figures[1].object, 0x102);
     }
 
-    /// The Baron's pilot's seat object sat 0.283m left of the reference point (measured on
-    /// MSFS 2024, 2026-10-03, record/areas/avatars/log.md, "One hand holds the yoke through
-    /// its whole travel").
+    /// The Baron's pilot's seat object sat 0.283m left of the reference point (measured on MSFS
+    /// 2024, 2026-10-03).
     #[test]
     fn a_seat_object_is_told_by_its_title_and_placed_in_the_aircrafts_frame() {
         let pose = AircraftPose {

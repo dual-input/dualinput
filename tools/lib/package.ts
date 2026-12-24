@@ -16,7 +16,7 @@ export const PACKAGE = path.join(ROOT, "target", "sim-package", PACKAGE_NAME)
  * Where the outfit a pilot picks to hide the sim's own avatar goes in the package. The sim lists a part in `FullBody/`
  * among its uniforms, and its own outfits are in folders of their own, so ours replaces nothing. A pilot whose pick is
  * gone gets a normal avatar back, so a new path here loses the pick of every pilot who made it (measured on MSFS 2024,
- * 2026-12-15, record/areas/avatars/log.md, "An outfit with a tiny mesh on the sim's skeleton hides the sim's avatar").
+ * 2026-12-15).
  */
 export const OUTFIT_TO = "ProceduralAssets/Characters/ProceduralPart/FullBody/DualInput"
 const OUTFIT_PART = "DUALINPUT_FIGURE_INVISIBLE.part.cfg"
@@ -52,8 +52,7 @@ export function layOutPackage(wasm: string, pages: Built[], dir = PACKAGE, versi
   if (fs.existsSync(outfit)) {
     // The sim offers a pilot only the parts for their avatar's gender, so each gets a copy. Its texture.cfg
     // names no texture we have, but without it the sim reads nothing of the part, and shows it
-    // as a crossed-out circle that can't be picked (measured on MSFS 2024, 2026-12-15,
-    // record/areas/avatars/log.md, "An outfit with a tiny mesh on the sim's skeleton hides the sim's avatar").
+    // as a crossed-out circle that can't be picked (measured on MSFS 2024, 2026-12-15).
     for (const gender of ["Male", "Female"]) {
       const to = path.join(dir, OUTFIT_TO, `Adult_${gender}`)
       fs.cpSync(outfit, to, { recursive: true })

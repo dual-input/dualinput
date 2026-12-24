@@ -9,7 +9,7 @@
 //! 0.79ms of a handler's 1ms (measured on our development machine, 2026-10-25,
 //! tests/installed.rs). Reaching this crate costs the loop more than that: the kernel's copy of
 //! the job's result and the recording's come to 5.1ms for the 58P's 29.2 MB (measured on our
-//! development machine, 2026-11-04, record/areas/avatars/log.md).
+//! development machine, 2026-11-04).
 
 use bytemuck::{Pod, Zeroable};
 use msfs_rpn::{Program, Scratch, Var};

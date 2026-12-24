@@ -4,9 +4,8 @@
 //!
 //! No Rust crate runs this code, and the probes' own operator set ran 310 of the Baron 58P's
 //! 406 animation and visibility codes, most of the rest stopping at template parameters and
-//! `@` macros left unexpanded (record/areas/avatars/log.md, 2026-10-17). So this crate
-//! expands both, and takes every word the SDK documents but the vector words and `F:`'s
-//! functions, which no posing code we read uses
+//! `@` macros left unexpanded. So this crate expands both, and takes every word the SDK
+//! documents but the vector words and `F:`'s functions, which no posing code we read uses
 //! (documented, [Reverse Polish Notation](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/reverse-polish-notation/)).
 //!
 //! ```text

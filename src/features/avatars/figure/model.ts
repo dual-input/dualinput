@@ -4,19 +4,15 @@
 // tools/figure-viewer builds the same model in a browser.
 //
 // It follows the probes' figure, which posed in the sim and changed color there (measured on
-// MSFS 2024, 2026-10-03, record/areas/avatars/log.md, "Our own figure poses in the sim from its
-// variables"), with what that figure learned built in:
+// MSFS 2024, 2026-10-03), with what that figure learned built in:
 //
 //   - A stick that stretches telescopes: a pair of fixed pieces of length s, one forward from
 //     its base and one back from the node at its end, covers any length from s to 2s, and
 //     visibility rules on the length show only the pair that fits. A scale animation along
 //     the stick drew the sticks at their full length, and the sim went down as it built a
-//     skinned stick (measured on MSFS 2024, 2026-10-03, record/areas/avatars/log.md, "The sim
-//     doesn't play a scale animation that stretches a stick along its length" and "A skinned
-//     stick took the sim down in an in-sim build").
+//     skinned stick (measured on MSFS 2024, 2026-10-03).
 //   - Each stick size is a mesh of its own, since fspackagetool rewrote one unit stick shared
-//     by nodes with uneven scales (same log, "fspackagetool rewrote a mesh that nodes shared
-//     under different uneven scales").
+//     by nodes with uneven scales (measured, 2026-10-03).
 //   - Every animated node carries one animated path, and a node that needs a second motion has
 //     a child carry it.
 //

@@ -8,8 +8,7 @@ const FT: f64 = 0.3048;
 
 /// The aircraft's pose, or an object's, as the sim reads and writes it: degrees, altitude in
 /// feet MSL, heading true, and pitch and bank negative for nose up and right wing down
-/// (measured on MSFS 2024, 2026-10-03, record/areas/avatars/log.md, "Nose up and right wing
-/// down are negative").
+/// (measured on MSFS 2024, 2026-10-03).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct Pose {
     pub(crate) latitude: f64,
@@ -22,9 +21,7 @@ pub(crate) struct Pose {
 
 impl Pose {
     /// This pose led by `k` frames of the change from `last`, as our probes p16 and p25 held a
-    /// figure in a moving aircraft with a lead of 1 (measured on MSFS 2024, 2026-10-03,
-    /// record/areas/avatars/log.md, "Over three minutes of flying, leads of 0.75 and 1 frame
-    /// both hold the figure").
+    /// figure in a moving aircraft with a lead of 1 (measured on MSFS 2024, 2026-10-03).
     pub(crate) fn led(&self, last: &Pose, k: f64) -> Pose {
         let turn = |a: f64, b: f64| (a - b + 540.0).rem_euclid(360.0) - 180.0;
         Pose {

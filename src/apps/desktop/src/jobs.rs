@@ -697,8 +697,8 @@ fn write_package() -> bool {
 
 /// The rules' state for a first run's window, read before it opens, since the welcome picks its steps from the first state it
 /// reads, and the jobs' own read would race the page's load. A read that fails takes the rule as in, so the welcome skips the
-/// step and the EFB app's Fix stays the way in. It reads on a thread of its own, since the main thread's COM apartment is
-/// WebView2's to set.
+/// step, and the EFB app offers its Fix only once a later read, such as at the app's next start, finds the rule missing. It
+/// reads on a thread of its own, since the main thread's COM apartment is WebView2's to set.
 pub fn firewall_now() -> Firewall {
     let core = places::core_program();
     let read = std::thread::spawn(move || firewall::read(&core))

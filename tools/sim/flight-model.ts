@@ -1,9 +1,8 @@
 // Flight-model sync's cases in the sim, for one session with someone at the sim, in the Black
-// Square Baron 58P (record/areas/build/plan.md, "16 Flight-model sync"): the real core flies and a
-// bench core on a stand-in follows it, then the bench core takes control and the 58P follows its
-// stand-in aircraft, which flies on by its velocities. The script reads the 58P frame by frame from
-// a cockpit panel through the sim's inspector, lays its path over the stand-in's, and writes
-// report.txt in the run's folder.
+// Square Baron 58P: the real core flies and a bench core on a stand-in follows it, then the bench
+// core takes control and the 58P follows its stand-in aircraft, which flies on by its velocities.
+// The script reads the 58P frame by frame from a cockpit panel through the sim's inspector, lays
+// its path over the stand-in's, and writes report.txt in the run's folder.
 //
 //   node tools/build.ts install                        with the sim closed
 //   node tools/bench.ts flight-model                   once, so target/bench holds this tree

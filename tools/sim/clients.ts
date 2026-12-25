@@ -1,11 +1,10 @@
-// The clients' and the panel bridge's cases in the sim, for a session with someone at the sim
-// (record/areas/build/plan.md, "5 Clients and the panel bridge"). It starts the release core
-// from the tree on a data folder of its own, and a bench core beside it on another, then waits
-// for a flight. In each cockpit panel, through the sim's inspector, it reads whether our
-// VCockpit.js loaded the bridge and every instrument loaded, and what the bridge heard of the
-// core's announcement; then it plays a session's announcement into each panel, as the CommBus
-// would deliver one, and reads which core each panel joined. It writes the report to
-// report.txt in the run's folder.
+// The clients' and the panel bridge's cases in the sim, for a session with someone at the sim.
+// It starts the release core from the tree on a data folder of its own, and a bench core
+// beside it on another, then waits for a flight. In each cockpit panel, through the sim's
+// inspector, it reads whether our VCockpit.js loaded the bridge and every instrument loaded,
+// and what the bridge heard of the core's announcement; then it plays a session's announcement
+// into each panel, as the CommBus would deliver one, and reads which core each panel joined.
+// It writes the report to report.txt in the run's folder.
 //
 //   node tools/sim/clients.ts --core <program> --bench <program>
 //       a flight with our package as `node tools/build.ts install` installed it

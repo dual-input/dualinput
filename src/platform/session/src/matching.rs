@@ -12,7 +12,7 @@ use sim_service::{AircraftChanged, SimService};
 use crate::Session;
 
 /// A difference an item's comparison found: an error says something will likely go wrong, and
-/// a warning that it might (record/areas/product/03-v1-scope.md, "Preflight match check").
+/// a warning that it might.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Found {
     pub level: Severity,
@@ -186,9 +186,8 @@ fn place(installed: &Installed) -> String {
 }
 
 /// The aircraft's package and where it's installed, compared for equality, as a warning: two
-/// stores can ship one version with different files
-/// (record/areas/product/03-v1-scope.md, "Preflight match check"). The words name where each
-/// copy is, and not its package, whose folder's name tells a pilot little (user, 2026-11-17).
+/// stores can ship one version with different files. The words name where each copy is, and not
+/// its package, whose folder's name tells a pilot little (user, 2026-11-17).
 pub(crate) fn compare_package(values: &[(String, Installed)], _: Option<usize>) -> Option<Found> {
     let first = values.first()?;
     // A streamed copy against an installed one is the version's warning to give, so the crew sees

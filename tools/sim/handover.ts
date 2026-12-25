@@ -1,10 +1,9 @@
 // The cases in the sim of state sync's writes that read another value, for one session with
-// someone at the sim, in the Black Square Baron 58P (record/areas/build/plan.md, "14b State
-// sync's writes that read another value"): the real core flies, and a bench core on a stand-in
-// plays the second pilot. The second pilot sets the heading bug, an altimeter, and a cabin
-// handle, which the 58P takes through `_Set` presets, then takes control and flies at 3,000 ft on
-// the autopilot in heading mode; the 58P follows and takes control back, and the script checks
-// that it flies straight on with its trim at the second pilot's. The script reads the 58P
+// someone at the sim, in the Black Square Baron 58P: the real core flies, and a bench core on a
+// stand-in plays the second pilot. The second pilot sets the heading bug, an altimeter, and a
+// cabin handle, which the 58P takes through `_Set` presets, then takes control and flies at 3,000
+// ft on the autopilot in heading mode; the 58P follows and takes control back, and the script
+// checks that it flies straight on with its trim at the second pilot's. The script reads the 58P
 // through the sim's inspector and writes report.txt in the run's folder.
 //
 //   node tools/build.ts install                         with the sim closed

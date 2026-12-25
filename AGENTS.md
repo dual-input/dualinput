@@ -1,10 +1,12 @@
 # Dual Input
 
 Dual Input is a shared cockpit for Microsoft Flight Simulator: two pilots on two PCs flying one aircraft, each seeing the other's switches, knobs, and displays move.
-Before writing product code, weigh whether it needs a stage in [the build plan](record/areas/build/plan.md) by what a stage gives: a design that has to be written down before its code, and one place that says where work across several systems or sessions stands.
-A change that needs neither is a patch, whatever it's called: it goes straight to code, tests, and the project memory, with a check in the sim when it changes what the sim sees, and where it changes a design, [when building shows a design is wrong](record/areas/build/plan.md#when-building-shows-a-design-is-wrong) still holds.
+Before writing product code, weigh whether it's bigger work: its design has to be written down before its code, or it spans several systems or sessions and needs one place that says where it stands.
+Bigger work becomes a project in the project memory, with its items, and the user agrees to its design before any of its code ([how do we plan bigger work?](https://github.com/dual-input/memory/blob/main/notes/decisions/how-do-we-plan-bigger-work.md)).
+Anything else goes straight to code, tests, and the project memory, with a check in the sim when it changes what the sim sees.
 When you propose a change, say which you'd make it, since the user decides (user, 2026-11-28).
-Until a decision in `record/decisions/` picks them, propose a language, framework, or architecture rather than choosing one.
+When building shows a design is wrong, propose the change to the user before you write it, then fix the notes it made wrong.
+Until a decision in the project memory picks them, propose a language, framework, or architecture rather than choosing one.
 
 ## Layout
 
@@ -23,7 +25,6 @@ Until a decision in `record/decisions/` picks them, propose a language, framewor
 - `record/` is the old record, which is moving into the memory a part at a time, so nothing new goes in it.
   For what the memory doesn't say yet, look there, from its map, [record/index.md](record/index.md).
   When something in it stops being true, add a line at the top of its page that says so and names the note that holds now.
-  The build plan is the exception, until what's left of it has moved.
 - `experiments/` holds probes and prototypes, and their raw results, in `experiments/areas/<area>/`, the same path the area has under `record/`.
   A finding worth keeping goes in the project memory, which names the probe and its results by path.
   `experiments/tools/` drives the sim's inspector on 127.0.0.1:19999, which runs JavaScript in any panel, so a panel probe needs no one to paste it.
@@ -31,7 +32,7 @@ Until a decision in `record/decisions/` picks them, propose a language, framewor
 - `tools/check-links.mjs` finds broken links in Markdown; `node tools/check.ts` runs it on all tracked Markdown outside `record/`.
 - `tools/coherent-hook.ts` checks panel JavaScript in `experiments/` against Coherent GT (`node tools/coherent-hook.ts <file>...`); `node tools/check.ts` checks product panel code.
 - `.agents/roles/` holds read-only subagent briefs:
-  - [code-reviewer.md](.agents/roles/code-reviewer.md) checks product code against its plan stage, its design doc, and the rules below.
+  - [code-reviewer.md](.agents/roles/code-reviewer.md) checks product code against its design in the project memory and the rules below.
   - [friction-logger.md](.agents/roles/friction-logger.md) walks a `docs/` task page with fresh eyes.
   - [fact-checker.md](.agents/roles/fact-checker.md) verifies MSFS, SDK, aircraft, and networking claims against sources.
   To run one, spawn a fresh read-only subagent told to read its file in `.agents/roles/` and follow it (in Claude Code, `.claude/agents/` also registers them as named agent types).
@@ -75,7 +76,7 @@ Each rule, mechanism, or special case is one more thing every developer and agen
 Add one only for a failure likely enough or bad enough to matter, and cover it with the simplest mechanism that does.
 This weighs guards, fallbacks, and special cases, not a feature we designed, groundwork a later feature needs, or state other code reads: cutting those moves the work to later or breaks a reader.
 Before leaving a failure uncovered, or taking out a mechanism once a decision has taken its reason away, ask the user, and name a gap they accept in the design's known limits.
-Partial recording, which left a feature's high-rate inputs out of the replay log, failed this test: four rules every platform crate had to keep, to save disk space we didn't need, and stage 4's review found three bugs where a crate broke one ([why a recording keeps every input](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-a-recording-keep-every-input.md)).
+Partial recording, which left a feature's high-rate inputs out of the replay log, failed this test: four rules every platform crate had to keep, to save disk space we didn't need, and a review found three bugs where a crate broke one ([why a recording keeps every input](https://github.com/dual-input/memory/blob/main/notes/decisions/why-does-a-recording-keep-every-input.md)).
 A recording that stops when the drive has under 1 GB free passes it: one check, against filling the pilot's system drive mid-flight.
 
 **Batch everything that needs the simulator into one deliberate session.**
@@ -84,7 +85,7 @@ Write each probe to answer as much as it can in one run, and print a report that
 `SimConnect_FlightLoad` can switch the aircraft without a person, but MSFS 2024 crashed on 5 of about 30 such loads ([measured](https://github.com/dual-input/memory/blob/main/notes/findings/can-a-program-load-a-flight-with-nobody-at-the-sim.md)), so plan on someone nearby to relaunch it.
 
 **Product code never imports from `experiments/`.**
-A prototype that works reaches the product through a plan stage that rebuilds it, so a prototype's shortcuts never ship.
+A prototype that works is built again for the product, so a prototype's shortcuts never ship.
 An experiment needs no plan and no decision on language: run it, and write down only what's worth keeping.
 Probes are Node `.mjs` files and panel `.js` files.
 
@@ -117,7 +118,7 @@ If the tree holds changes you didn't make, stop and ask before rebasing, because
 Don't run `git merge` without `--ff-only`, or `git pull` without `--rebase`.
 
 **Once a worktree's work has all landed, remove the worktree.**
-A built worktree holds its own build output, 30 GB for stage 25c's, and finished worktrees filled the disk until the user cleared them by hand (user, 2026-11-30).
+A built worktree holds its own build output, which reached 30 GB in one, and finished worktrees filled the disk until the user cleared them by hand (user, 2026-11-30).
 A session in its own worktree does this after its last report, once the work it was started for is on local `main`, and a session kept for a run of requests, such as a patches loop, does it when the user says the run is over.
 Run each step in the worktree's root, and none needs an ask, since they delete only build output:
 
@@ -126,9 +127,8 @@ Run each step in the worktree's root, and none needs an ask, since they delete o
 3. Delete `src/apps/mcp-server/target` and `target`, each with `cmd /c rmdir /s /q "\\?\<the worktree's full path>\<folder>"`, the path written out in full: git's own removal stops on long paths.
 4. Remove the worktree through your session tool or `git worktree remove`.
 
-**Ask before a code review, except at a build stage's close.**
+**Ask before a code review.**
 After writing or substantially changing product code, ask the user whether to run [code-reviewer](.agents/roles/code-reviewer.md), because the user decides which changes are worth a review.
-A build stage's close runs it without asking, alongside the bench, as [working a stage](record/areas/build/plan.md#working-a-stage) says, so the review doesn't wait for the bench (user, 2026-10-24).
 Experiments get none.
 
 **Commit at any checkpoint without asking.**

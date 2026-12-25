@@ -1,7 +1,7 @@
-// State sync's cases in the sim, for one session with someone at the sim
-// (record/areas/build/plan.md, "14 State sync"): the real core flies, and a bench core on a
-// stand-in plays the second pilot. It runs the five aircraft the cases need, one flight each,
-// reading what it can through the sim's inspector, and writes report.txt in the run's folder.
+// State sync's cases in the sim, for one session with someone at the sim: the real core flies,
+// and a bench core on a stand-in plays the second pilot. It runs the five aircraft the cases
+// need, one flight each, reading what it can through the sim's inspector, and writes report.txt
+// in the run's folder.
 //
 //   node tools/build.ts install                       with the sim closed
 //   node tools/bench.ts state-sync                    once, so target/bench holds this tree

@@ -16,8 +16,7 @@ pub const HOST: Key<Option<PilotId>> = Key::role(8, Writer::Anyone);
 pub const FRAMES: Channel<Frame> = Channel::new(9, Delivery::Deadline, 180);
 
 /// How long after its stamp a frame still waiting in this core's queue is dropped, in µs: the
-/// delay at which a readback on Discord overtakes the call (record/areas/product/03-v1-scope.md,
-/// "Hearing ATC").
+/// delay at which a readback on Discord overtakes the call.
 pub const DEADLINE: u64 = 300_000;
 
 /// 20ms of the ATC app's speech, in Opus.

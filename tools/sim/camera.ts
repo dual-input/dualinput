@@ -1,8 +1,8 @@
 // A following pilot's camera's cases in the sim, for one session with someone at the sim, in the
-// Black Square Baron 58P (record/areas/build/plan.md, "16b A following pilot's camera"): with the
-// camera read by the platform's `Camera` in our module, a pilot whose 58P follows a bench core's
-// stand-in in flight keeps their seat, and a click lands where it did at the stand, while
-// following, in active pause, with ChasePlane off, on foot, and after taking control in flight.
+// Black Square Baron 58P: with the camera read by the platform's `Camera` in our module, a pilot
+// whose 58P follows a bench core's stand-in in flight keeps their seat, and a click lands where it
+// did at the stand, while following, in active pause, with ChasePlane off, on foot, and after
+// taking control in flight.
 //
 // The 58P's profile locates no switch, so a click is judged against the pilot's own click on the
 // same target at the stand, where the camera reads true: the bench core is fed the pilot's figure,

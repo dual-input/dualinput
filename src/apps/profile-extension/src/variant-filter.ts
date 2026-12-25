@@ -1,7 +1,6 @@
 // Filtering a profile's entries by variant: the picker's items, which entries to fold and unfold as `serve`'s
-// `dualInput/folds` changes, which folds wait for the cursor to leave, and the filters the extension saves
-// (record/areas/build/plan.md, "22k Filtering a profile by variant"). It imports nothing of VS Code's, so Node's test
-// runner tests it alone.
+// `dualInput/folds` changes, which folds wait for the cursor to leave, and the filters the extension saves. It
+// imports nothing of VS Code's, so Node's test runner tests it alone.
 
 /**
  * One entry a filter folds, or an import or a display written as a key, `- gns-430:`, which folds as an entry does, by

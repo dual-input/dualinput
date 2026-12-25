@@ -1,9 +1,8 @@
-// The core helper's cases on a desk and in the sim, with the real helper
-// (record/areas/build/plan.md, "6 The core helper"). Each run starts a bench build of the core
-// from the tree, whose development setting names the real helper, built beside it, and drives
-// the core helper's test unit through the bench's socket, as a feature would want things of
-// the helper. tools/sim/desk stands in for the sim's windows and a pilot's keys and clicks.
-// Each mode writes its report to report.txt in its run's folder.
+// The core helper's cases on a desk and in the sim, with the real helper. Each run starts a bench
+// build of the core from the tree, whose development setting names the real helper, built beside
+// it, and drives the core helper's test unit through the bench's socket, as a feature would want
+// things of the helper. tools/sim/desk stands in for the sim's windows and a pilot's keys and
+// clicks. Each mode writes its report to report.txt in its run's folder.
 //
 //   node tools/sim/core-helper.ts desk
 //       the cases that need nobody, in about a minute and a half, in which windows of its

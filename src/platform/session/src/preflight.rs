@@ -87,7 +87,7 @@ pub(crate) fn run(me: &mut Session, cx: &mut Cx) -> bool {
 
 /// Reads `A:SIM ON GROUND` once, since a pilot flying who's first in a flight in the air has
 /// no preflight: holding an aircraft still in the air goes wrong, because a frozen aircraft
-/// keeps integrating its velocities (record/areas/product/03-v1-scope.md, "Preflight").
+/// keeps integrating its velocities.
 fn ask_ground(me: &mut Session, cx: &Cx) {
     let handle = cx
         .sim()

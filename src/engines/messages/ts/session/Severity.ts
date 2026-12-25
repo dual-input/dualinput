@@ -3,7 +3,6 @@
 /**
  * How much a difference matters: an error says something will likely go wrong, a warning
  * that it might, and an info states a limit, such as avatars' for a model a machine can't
- * read, with nothing gone wrong. None stops the flight (record/areas/product/03-v1-scope.md,
- * "Preflight match check").
+ * read, with nothing gone wrong. None stops the flight.
  */
 export type Severity = "info" | "warning" | "error";

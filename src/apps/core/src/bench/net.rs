@@ -1,8 +1,7 @@
 //! The test unit that stands in for a feature with a channel of each delivery, whose probes
 //! carry their send stamp so the receiver measures how late each came, and that tells the
 //! bench, as lines of text, what the network raises. The session crate hosts, joins, and opens
-//! the session, through the commands the bench's fake desktop app sends
-//! (record/areas/build/plan.md, "7 The network" and "9 The session").
+//! the session, through the commands the bench's fake desktop app sends.
 
 use std::collections::BTreeMap;
 use std::time::Duration;

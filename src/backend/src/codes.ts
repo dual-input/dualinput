@@ -1,6 +1,5 @@
 // Invite codes: six characters from the 30-character alphabet that leaves out I, L, O, U, 0,
-// and 1, since a pilot reads a code aloud and types it while looking at a sim
-// (record/areas/product/03-v1-scope.md, "Invite code").
+// and 1, since a pilot reads a code aloud and types it while looking at a sim.
 
 // `CODE_ALPHABET` and `CODE_LENGTH` in src/engines/messages/src/backend.rs hold the same two
 // values, so change both together.

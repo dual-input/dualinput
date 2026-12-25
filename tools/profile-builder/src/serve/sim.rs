@@ -80,8 +80,7 @@ pub(super) fn add_title(title: &str) -> String {
 }
 
 /// The lens that filters a profile's entries by variant, saying what the file shows: every entry,
-/// or the entries of the variants the filter names (record/areas/build/plan.md, "22k Filtering a
-/// profile by variant").
+/// or the entries of the variants the filter names.
 pub(super) fn filter_title(shown: &[&str]) -> String {
     if shown.is_empty() {
         "$(filter)\u{a0}Showing all entries".into()

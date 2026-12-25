@@ -1,5 +1,8 @@
 # Product: plan
 
+> **Note**
+> Since 2026-12-25 nothing is planned here. The ideas we keep and the ones we dropped are items in the project memory, and what comes next is its projects, [the preview for profile developers](https://github.com/dual-input/memory/blob/main/notes/projects/preview-for-profile-developers.md) and [the wider release](https://github.com/dual-input/memory/blob/main/notes/projects/wider-release.md) among them.
+
 This is Dual Input's master plan: the steps from ideas to a released v1, each with what it produces and the criterion that ends it.
 Each step's content lives in the document it produces, except step 3's picks and step 6's risks, which live here.
 The steps don't run strictly in order: a probe in step 6 can move an idea into or out of v1, and when it does, step 3's picks change.

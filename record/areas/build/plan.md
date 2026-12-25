@@ -1,5 +1,8 @@
 # Build: plan
 
+> **Note**
+> Since 2026-12-25 Dual Input isn't built in stages, and none is added here: [how do we plan bigger work?](https://github.com/dual-input/memory/blob/main/notes/decisions/how-do-we-plan-bigger-work.md) says what took their place, and the project memory's projects and items hold what's open (user, 2026-12-25).
+
 This plan builds Dual Input's v1, as [03-v1-scope](../product/03-v1-scope.md) has it, in numbered stages, each ending with an exit you can watch happen.
 It's the one place v1's build status lives, for [step 9](../product/plan.md#9-build-test-and-release-v1) of the product plan.
 v1's build closed on 2026-11-29, with stage 23 closed unrun, by the user's call, since Dual Input's first users are profile developers, as step 9 says.

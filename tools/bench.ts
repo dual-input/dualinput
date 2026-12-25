@@ -1,13 +1,12 @@
 // The bench: bench builds of the core on one PC, each with a data folder of its own, which
 // the scenarios drive only from outside, where a pilot's surroundings reach a core. It builds the
 // bench build from the tree first, and runs that build by the path Cargo reported, so it never runs
-// a core from another commit, and the stand-in core helper beside it. A stage's code passes both
-// this and tools/check.ts.
+// a core from another commit, and the stand-in core helper beside it. A change to what a session
+// does passes both this and tools/check.ts.
 //
 //   node tools/bench.ts                        runs every scenario in tools/bench/scenarios/
 //   node tools/bench.ts <scenario>...          runs the scenarios named, such as `network network-loss`,
-//                                              as a stage closes on the ones it added or changed
-//                                              (record/areas/build/plan.md, "Working a stage")
+//                                              for a change that reaches only those
 //   node tools/bench.ts build <folder>         builds the bench's programs into <folder> and runs
 //                                              nothing, as CI's job that builds them once does
 //   node tools/bench.ts --programs <folder> …  runs the scenarios, all or those named, on the

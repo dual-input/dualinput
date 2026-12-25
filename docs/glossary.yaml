@@ -34,19 +34,19 @@
   also: [figures]
   definition: The figure Dual Input draws for each pilot in the cockpit, so you see each crew member in their seat.
 
-# record/areas/product/03-v1-scope.md, the pilot flying and the pilot monitoring
+# dual-input/memory, notes/how-it-works/who-flies-and-when-does-control-pass.md
 - term: pilot flying
   definition: The pilot whose yoke, rudder, toe brakes, engine levers, and trim fly the aircraft.
 
 - term: pilot monitoring
   definition: The other pilot in the front seats, who isn't flying the aircraft.
 
-# record/areas/product/03-v1-scope.md, "A session from start to finish", "Invite code", and "Take-control key"
+# dual-input/memory, notes/how-it-works/how-does-a-session-start-and-end.md, how-does-a-pilot-join-a-session.md
 - term: session
   also: [sessions]
   definition: Pilots flying together in Dual Input, from the moment one of them hosts until the last of them leaves.
 
-# record/areas/product/03-v1-scope.md, "Test sessions"; src/platform/profile-loader/src/test_sessions.rs
+# dual-input/memory, notes/how-it-works/how-does-a-test-session-reload-the-profile.md; src/platform/profile-loader/src/test_sessions.rs
 - term: test session
   also: [test sessions]
   definition: A session in which a pilot edits the aircraft's profile, and every PC in the flight loads each save.
@@ -57,7 +57,7 @@
 - term: invite code
   definition: The code a session's host shares, which the other pilot enters to join the session.
 
-# record/areas/product/03-v1-scope.md, "Preflight"
+# dual-input/memory, notes/how-it-works/how-does-preflight-work.md
 - term: preflight
   definition: The part of a session before the crew flies, when each pilot's aircraft is held still at the pilot flying's position until everyone clicks Ready.
 

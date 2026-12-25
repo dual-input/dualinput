@@ -1,11 +1,10 @@
-// The session's cases in the sim, for a session with someone at the sim
-// (record/areas/build/plan.md, "9 The session"): our BlurPage copy brings the menu script,
-// whose master page takes the core out of Starting; and preflight's `Hold` freezes the pilot's
-// aircraft through our WASM module's `fsEventsTriggerKeyEvent`, and lets it go at preflight's
-// end. It starts the release core on a data folder of its own, with the backend run on this
-// PC, hosts a session alone through the core's WebSocket, as the desktop app does, and reads
-// the aircraft's freezes in a cockpit panel through the sim's inspector. It writes the report
-// to report.txt in the run's folder.
+// The session's cases in the sim, for a session with someone at the sim: our BlurPage copy
+// brings the menu script, whose master page takes the core out of Starting; and preflight's
+// `Hold` freezes the pilot's aircraft through our WASM module's `fsEventsTriggerKeyEvent`, and
+// lets it go at preflight's end. It starts the release core on a data folder of its own, with
+// the backend run on this PC, hosts a session alone through the core's WebSocket, as the
+// desktop app does, and reads the aircraft's freezes in a cockpit panel through the sim's
+// inspector. It writes the report to report.txt in the run's folder.
 //
 //   node tools/build.ts install                     with the sim closed, so our package holds
 //                                                    this tree's menu script and module

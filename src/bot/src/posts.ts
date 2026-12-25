@@ -49,8 +49,7 @@ export async function liveView(env: Env, file: string): Promise<SummaryView | nu
 /**
  * A live file's post, made now if the file went live before the bot came and has none yet: its
  * summary and the bell, as a first submission's post gets. A file from before the bot is credited
- * to the user's account, if they've linked one by then, as its contributions from before
- * (record/areas/build/plan.md, "25e The submission bot").
+ * to the user's account, if they've linked one by then, as its contributions from before.
  */
 export async function livePost(env: Env, file: string): Promise<PostRow | null> {
   const existing = await postOf(env, file)

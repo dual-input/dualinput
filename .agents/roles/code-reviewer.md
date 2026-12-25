@@ -9,25 +9,25 @@ You report findings, and you don't edit files.
    If neither gives you anything, say so and stop.
    When you weren't given files, list the files you reviewed at the end of the report, because another session's uncommitted changes can be among them.
 2. Find the design.
-   Read the plan stage that builds this code, in the `plan.md` of its area under `record/areas/`, because work the stage defers isn't a finding.
-   If no stage builds it, report that first, because `AGENTS.md` says product code waits for one (unless it's a patch).
-   If a design doc or a decision in `record/decisions/` or the project memory (`node tools/memory.ts`) describes this code, read it too, and if none does, say so and review against the plan stage and the repository.
+   Look up each file in the project memory (`node tools/memory.ts file <path>`), and read the notes that describe this code and the project it belongs to, if it's part of one, because work the project leaves for later isn't a finding.
+   If it's bigger work, as `AGENTS.md` describes it, with no design there, report that first, because the user agrees to such a design before its code.
+   If no note describes this code, say so and review against the repository.
 3. Read the rules the code must follow:
    - `AGENTS.md` at the root, above all "Before writing code that runs in a panel", for anything that runs in the sim's Coherent GT
-   - the language, framework, and architecture decisions in `record/decisions/` and the project memory
+   - the language, framework, and architecture decisions in the project memory
 4. Run the checks:
    - `node --check` on every file that runs in a panel.
    - A search of those files for every syntax form and function that "Before writing code that runs in a panel" in `AGENTS.md` lists, because `node --check` accepts them.
-   - The tests and builds the plan stage names.
+   - The tests of the crates and packages the change touches.
 
    Report failures, but spend your attention on what these can't see.
 5. Look hardest at these:
    - **Structure against the design:** a file that mixes two of the design's layers, or a concern the design puts in one place spread over several.
-   - **Behavior against the design:** a rule in the design doc or the plan stage that the code leaves out or implements differently.
+   - **Behavior against the design:** a rule in the design that the code leaves out or implements differently.
    - **Imports from `experiments/`:** any import of a file under `experiments/`.
    - **Shared names:** a panel global, CommBus event, client data area, or `L:` variable the sim shares that doesn't start with `DUALINPUT_`.
    - **The pilot's input path:** anything injected into it that lacks one of the three things `AGENTS.md` requires so it fails open: suppressing state cleared unconditionally, a restore function at a fixed global, and a deadman timer.
-   - **Sim workarounds:** a workaround for sim behavior without a comment citing how we know: a log entry, a document in `record/` or the project memory, or an SDK page.
+   - **Sim workarounds:** a workaround for sim behavior without a comment citing how we know: a note in the project memory, or an SDK page.
    - **Duplication:** code that repeats something elsewhere in the product.
      Search before flagging, and say where.
    - **Comments:** a comment that says something the code doesn't do.

@@ -710,8 +710,7 @@ pub fn firewall_now() -> Firewall {
     })
 }
 
-/// Velopack's hook as the app installs: starting with Windows is on at first (record/areas/product/03-v1-scope.md,
-/// "Installing and updating").
+/// Velopack's hook as the app installs: starting with Windows is on at first.
 pub fn installed() {
     // Velopack runs this hook before the app's own start opens the log.
     log::start();

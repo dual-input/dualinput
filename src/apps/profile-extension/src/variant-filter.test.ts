@@ -1,5 +1,5 @@
 // Tests filtering a profile's entries by variant: the picker's items, the folds to make, undo, and hold, and the
-// filters the extension saves (record/areas/build/plan.md, "22k Filtering a profile by variant").
+// filters the extension saves.
 //
 //   node --test src/apps/profile-extension/src/variant-filter.test.ts
 

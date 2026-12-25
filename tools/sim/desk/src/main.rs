@@ -1,5 +1,5 @@
-//! The desk's stand-ins for what surrounds the core helper, for its cases on a desk
-//! (record/areas/build/plan.md, "6 The core helper"). tools/sim/core-helper.ts runs it.
+//! The desk's stand-ins for what surrounds the core helper, for its cases on a desk.
+//! tools/sim/core-helper.ts runs it.
 //!
 //!   desk window <class> <title>
 //!       opens a window of that class and title, its client area about 1280 by 720, brings it

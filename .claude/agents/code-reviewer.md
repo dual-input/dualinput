@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Reviews new or changed product code in the Dual Input repository against its plan stage and design doc in record/ and the rules in AGENTS.md, and returns findings. Pass the files to review, or no files to review the uncommitted changes, and the design doc if there is one.
+description: Reviews new or changed product code in the Dual Input repository against its design in the project memory and the rules in AGENTS.md, and returns findings. Pass the files to review, or no files to review the uncommitted changes, and the notes that hold the design if there are any.
 tools: Read, Grep, Glob, Bash
 background: true
 ---

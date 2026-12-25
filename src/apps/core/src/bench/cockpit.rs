@@ -1,8 +1,7 @@
 //! The test unit that stands in for state sync on the cockpit stream: its sorts of kind, a held
 //! value, one a replay collapses, and an event, and a catch-up step that hands over the values
 //! it holds. It tells the bench, as lines of text, each message it applied and each the stream
-//! sent, pointer sync's among them (record/areas/build/plan.md, "13 The sync engine and the
-//! cockpit stream").
+//! sent, pointer sync's among them.
 
 use std::collections::BTreeMap;
 use std::time::Duration;

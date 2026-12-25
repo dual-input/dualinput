@@ -22,9 +22,8 @@ pub const MEMBERS: &str = "/v1/members";
 pub const LEAVE: &str = "/v1/members/leave";
 
 /// An invite code is this many characters from this alphabet, which leaves out I, L, O, U, 0,
-/// and 1, since a pilot reads a code aloud and types it while looking at a sim
-/// (record/areas/product/03-v1-scope.md, "Invite code"). `ALPHABET` and `LENGTH` in
-/// src/backend/src/codes.ts hold the same two values, so change both together.
+/// and 1, since a pilot reads a code aloud and types it while looking at a sim. `ALPHABET` and
+/// `LENGTH` in src/backend/src/codes.ts hold the same two values, so change both together.
 pub const CODE_ALPHABET: &str = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
 pub const CODE_LENGTH: usize = 6;
 

@@ -119,7 +119,7 @@ These come from earlier drafts of the notes for 0.3.0 to 0.5.0.
 - A commit describes its own change, and a later commit can rename it, fix it, or take it out.
   Write what's true at the end of the release, and leave out a fix for a problem the same release brought in, since no reader ever had it.
 - A commit can say something is unverified that was checked later.
-  Look in the later commits and in the area's log in `record/areas/` before you doubt it or leave it out.
+  Look in the later commits and in the project memory before you doubt it or leave it out.
 - A commit's title names the part of the code, and its body usually says what the user met.
   When the body doesn't, read the code.
 - A feature's body can hold a fix its title doesn't mention, so read the bodies, not the titles alone.

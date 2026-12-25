@@ -1,5 +1,5 @@
 //! The Baron 58P as installed on this PC, built and cast into, which measures the model's
-//! budgets by hand (record/areas/build/plan.md, "17 Avatars"):
+//! budgets by hand:
 //!
 //!   cargo test -p aircraft-model --release --test installed -- --ignored --nocapture
 //!

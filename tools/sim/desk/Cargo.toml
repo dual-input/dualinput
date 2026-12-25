@@ -7,7 +7,7 @@ publish = false
 # The desk's stand-ins for what surrounds the core helper on a pilot's PC, for the helper's
 # cases on a desk: a window of the sim's class, keys and clicks a pilot would make, a program
 # that plays audio at a level in the Windows mixer, a process's CPU and memory, and decoding
-# what the helper captured (record/areas/build/plan.md, "6 The core helper").
+# what the helper captured.
 [[bin]]
 name = "desk"
 path = "src/main.rs"

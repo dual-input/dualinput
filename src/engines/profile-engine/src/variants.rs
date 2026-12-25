@@ -53,7 +53,7 @@ pub struct Carried<'a> {
 /// doesn't. A folder covers every aircraft whose first part it names, and a preset or a pattern
 /// one whose path has as many parts, each matching. A `*` stands for any text, none included,
 /// within one part. Both compare ignoring case, since one load reported a relative, mixed-case
-/// path and then an absolute, lowercase one (record/learn/foundations/02-02-aircraft.md).
+/// path and then an absolute, lowercase one.
 pub fn covers_path(path: &str, aircraft: &str) -> Option<Covering> {
     let how = Covering::of(path);
     let covered = match how {

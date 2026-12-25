@@ -100,7 +100,7 @@ pub enum Message {
 }
 
 /// An input event of the loaded aircraft, as `SimConnect_EnumerateInputEvents` lists it. The list
-/// holds input events, not their presets (read in `record/learn/foundations/04-02-events.md`).
+/// holds input events, not their presets.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InputEvent {
     pub name: String,

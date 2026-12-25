@@ -43,9 +43,7 @@ use crate::connections::Holder;
 use crate::module::ModuleWatch;
 
 /// How often the service looks for the sim's process while it holds none, and opens the
-/// platform's connection while it's closed, as FS Copilot tried again every 2s
-/// (record/learn/foundations/04-03-client-data-ai-and-throughput.md, "Throughput, threading,
-/// and reconnects").
+/// platform's connection while it's closed, as FS Copilot tried again every 2s.
 const RETRY: Duration = Duration::from_secs(2);
 
 /// The service raises this once for each step that changes sim awareness's state, so a

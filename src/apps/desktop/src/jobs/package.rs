@@ -34,8 +34,7 @@ fn version_in(package: &Path) -> Option<String> {
 
 /// Writes `package`, whose version is `version`, into `packages`' `Community`, unless what's there is that version.
 /// `sim_running` is asked right before the swap, since the sim reads packages only as it starts, and a swap under a starting
-/// sim could hand it half of each (record/learn/foundations/02-01-installs-and-packages.md, "Packages and the virtual file
-/// system").
+/// sim could hand it half of each.
 pub fn write(
     package: &Path,
     version: &str,

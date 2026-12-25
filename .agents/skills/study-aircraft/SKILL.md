@@ -22,7 +22,7 @@ You write to two folders:
 ## Prepare
 
 1. Read the Writing and Prior work sections of [AGENTS.md](../../../AGENTS.md) in full, then [template.md](template.md), which says what a study covers.
-2. Read `record/learn/foundations/02-01-installs-and-packages.md` and `record/learn/foundations/07-aircraft-specific-systems.md`.
+2. Read two pages of the project memory: [packages](https://github.com/dual-input/memory/blob/main/parts/sim/packages.md), on where an aircraft's files are, and [where does each aircraft keep its controls?](https://github.com/dual-input/memory/blob/main/notes/findings/where-does-each-aircraft-keep-its-controls.md), on how other makers do it.
 3. Run `node .agents/skills/study-aircraft/scripts/setup.mjs`, which fetches any missing tool into this skill's `bin/`.
    If it fails, stop and report its error.
 
@@ -37,7 +37,7 @@ You write to two folders:
 
 ## Find every file
 
-1. Read `InstalledPackagesPath` from `UserCfg.opt`, as 02-01 describes, and find every package of the aircraft in `Community`, `Official2024`, and `StreamedPackages`.
+1. Read `InstalledPackagesPath` from the sim's `UserCfg.opt`, which each edition of the sim [keeps in a place of its own](https://github.com/dual-input/memory/blob/main/notes/how-it-works/how-does-our-package-get-into-community.md), and find every package of the aircraft in `Community`, `Official2024`, and `StreamedPackages`.
    Count the livery packages, and open one to see what a livery carries, rather than decoding each.
 2. Look for the aircraft's files outside its packages: its WASM work folder under `%APPDATA%\Microsoft Flight Simulator 2024\WASM\MSFS2024\`, and a vendor install in `Program Files`, `ProgramData`, or `Documents`.
    Search only folders you name, and never run `find` or any recursive walk from `/` or a drive root, because on our development machine it reaches a vJoy driver that crashes Windows.

@@ -247,8 +247,7 @@ impl SimAwareness {
 
     /// Enters Ready to fly or Flying. From Starting, the load began before the platform's
     /// connection subscribed to `AircraftLoaded`, which reports only what happens after
-    /// that, so the aircraft is the state's answer (record/learn/foundations/
-    /// 04-02-events.md, "System events and state").
+    /// that, so the aircraft is the state's answer.
     fn fly(&mut self, stage: Stage) {
         if self.stage == Stage::Starting {
             self.aircraft = self.held.state.clone();
@@ -264,7 +263,7 @@ impl SimAwareness {
 ///
 /// The sim reported one A350 load twice, 1ms apart, once relative and mixed-case and once
 /// absolute and lowercase, so only this part of the path, in one case, names one aircraft
-/// both times (record/learn/foundations/02-02-aircraft.md, "How an aircraft is identified").
+/// both times.
 pub fn aircraft(path: &str) -> Option<Aircraft> {
     // The leading `/` matches `simobjects` only as a whole folder's name.
     let path = format!("/{}", path.to_lowercase().replace('\\', "/"));
@@ -292,8 +291,7 @@ mod tests {
         aircraft(text).map(|a| a.path)
     }
 
-    /// The path the PA-24 reported (record/learn/foundations/02-02-aircraft.md, "How an
-    /// aircraft is identified").
+    /// The path the PA-24 reported.
     #[test]
     fn a_preset_path_names_its_folder_and_preset() {
         let pa24 =

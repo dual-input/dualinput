@@ -61,8 +61,7 @@ impl SimService {
     /// The platform's connection opened. The first time, it takes the masking group and
     /// subscribes; on a later connection the sim client made the same setup again. Either
     /// way it asks for the loaded aircraft, since a system event reports only what happens
-    /// after the subscription (record/learn/foundations/04-02-events.md, "System events and
-    /// state").
+    /// after the subscription.
     pub(crate) fn platform_opened(&mut self, cx: &Cx) {
         let me = Origin {
             unit: self.me(),

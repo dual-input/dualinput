@@ -10,8 +10,7 @@ use sim_awareness::{
 /// p08-flight-2026-10-09-17-12-31.ndjson).
 const PA24: &str = r"%APPDATA%\microsoft flight simulator 2024\packages\community\a2a-aircraft-pa24\simobjects\airplanes\pa24-250\presets\a2a\pa24-250\config\aircraft.cfg";
 
-/// The PA-24's path as the `AircraftLoaded` state names it (record/learn/foundations/
-/// 02-02-aircraft.md, "How an aircraft is identified").
+/// The PA-24's path as the `AircraftLoaded` state names it.
 const PA24_STATE: &str = r"SimObjects\Airplanes\pa24-250\presets\a2a\pa24-250\config\aircraft.CFG";
 
 /// The path sync's p01 heard in `AircraftLoaded` for the Black Square Baron (read in
@@ -171,10 +170,9 @@ fn a_restart_is_one_loading_and_no_menu() {
     assert_eq!(sim.aircraft.unwrap().path, "bksq-aircraft-baronpropress");
 }
 
-/// The A350's one load, which the sim reported twice, 1ms apart
-/// (record/learn/foundations/02-02-aircraft.md, "How an aircraft is identified"). The chapter
-/// elides the preset folder and the absolute path's middle, so `inibuilds\a350-1000` and the
-/// folders between `c:\users\` and `community\` are made up.
+/// The A350's one load, which the sim reported twice, 1ms apart. What we kept of it leaves out
+/// the preset folder and the absolute path's middle, so `inibuilds\a350-1000` and the folders
+/// between `c:\users\` and `community\` are made up.
 #[test]
 fn the_a350s_two_paths_for_one_load_name_one_aircraft() {
     let relative = r"SimObjects\Airplanes\A350\presets\iniBuilds\A350-1000\config\aircraft.CFG";

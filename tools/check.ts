@@ -104,9 +104,7 @@ function checkLevels(): void {
 /**
  * A module that lacks a function the sim calls in a standalone module builds, packages, and
  * loads without a word, and fails only in the sim. So this builds the module with cargo-msfs,
- * which the default members' build and tests leave out, and fails unless it exports each
- * (record/learn/foundations/05-03-toolchain-versioning-and-debugging.md, "Debugging, crashes,
- * required exports").
+ * which the default members' build and tests leave out, and fails unless it exports each.
  */
 function checkModule(): void {
   requireSdk()

@@ -1,6 +1,6 @@
 // The docs' Worker, which serves the static site `npm run build` writes to out/ at
-// docs.dualinput.app, and runs no script of ours (record/decisions/049-docs-fumadocs-site-on-cloudflare.md).
-// docs.yml deploys it with `wrangler deploy` on every push to main.
+// docs.dualinput.app, and runs no script of ours. docs.yml deploys it with `wrangler deploy` on every push
+// to main.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "dualinput-docs",

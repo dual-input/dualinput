@@ -1,4 +1,4 @@
-// The pages in docs/, and the front matter every page carries, which docs-writing.md's "Before drafting" asks for.
+// The pages in docs/, and the front matter every page carries, as docs/AGENTS.md says.
 import fs from "node:fs"
 import path from "node:path"
 

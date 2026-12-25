@@ -1,7 +1,6 @@
 // The docs' site: Fumadocs builds the pages in docs/ into static files, which a Cloudflare Worker
-// serves at docs.dualinput.app (record/decisions/049-docs-fumadocs-site-on-cloudflare.md).
-// `npm run build` runs prepare.ts first, which writes the palette's stylesheet and the screenshots'
-// crops that the pages read.
+// serves at docs.dualinput.app. `npm run build` runs prepare.ts first, which writes the palette's
+// stylesheet and the screenshots' crops that the pages read.
 import os from "node:os"
 
 import { createMDX } from "fumadocs-mdx/next"

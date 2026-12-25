@@ -4,7 +4,7 @@ import path from "node:path"
 
 /** The repository's root. */
 export const ROOT = path.resolve(process.cwd(), "..", "..")
-/** The pages, which docs-writing.md governs. */
+/** The pages, which docs/AGENTS.md governs. */
 export const DOCS = path.join(ROOT, "docs")
 /** The pictures and layout files tools/screenshots.ts writes from made-up sessions. */
 export const SCREENSHOTS = path.join(DOCS, "screenshots")

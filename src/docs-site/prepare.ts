@@ -1,9 +1,8 @@
 // Writes what the site's build reads and git doesn't keep, before each `npm run build` and `npm run dev`:
 //
 // - generated/palette.css, Dual Input's colors from the palette under shadcn's names, which Fumadocs'
-//   shadcn.css maps onto its own, so the docs and the apps share one palette
-//   (record/decisions/049-docs-fumadocs-site-on-cloudflare.md): the apps' colors for the dark mode, and
-//   the palette's light colors for the light one;
+//   shadcn.css maps onto its own, so the docs and the apps share one palette: the apps' colors for
+//   the dark mode, and the palette's light colors for the light one;
 // - a picture for each <Shot> a page holds, the whole frame or a crop around one element, at 1x and 2x,
 //   with generated/shots.json saying which picture each <Shot> shows;
 // - for each place in docs/ui.yaml, its picture and its icon, which <Ui> shows, in generated/ui.json;

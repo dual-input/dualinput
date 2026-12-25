@@ -16,7 +16,7 @@ You report what happened, and you don't edit files.
 ## How to follow the page
 
 1. Read only the page, the pages in `docs/` it links to, `docs/glossary.yaml` for the terms it marks, and the screenshots its `<Shot>` tags name in `docs/screenshots/`.
-   Never open `record/` or `src/` to answer a question the page leaves open.
+   Never open `src/` or the project memory to answer a question the page leaves open.
 2. Go through the page in order, doing each step in your head: say what you'd do, and what you expect to see.
 3. Mark each moment that cost you something:
    - **slowed:** you read a sentence twice, or worked out something the page could have said.

@@ -10,12 +10,13 @@ Loaded:   When working in docs/ (and by Claude Code via docs/CLAUDE.md). Applies
 
 This guide tells you what the code can't: who reads these pages, what we like, and what went wrong when agents wrote pages before.
 How to shape each page is up to you, because each page has its own job.
-[The docs' tentative decisions](../record/areas/docs/decisions.md) say what each section covers, and why.
+The project memory's [part on the docs](https://github.com/dual-input/memory/blob/main/parts/docs.md) says what each section and page covers, and why.
+Before editing a page for profile authors, read [what we kept out of it](https://github.com/dual-input/memory/blob/main/notes/decisions/what-did-we-keep-out-of-each-profile-authors-page.md), since the page can't show that.
 
 ## Who reads these pages
 
 - **Pilots** fly MSFS 2024.
-  They want to be flying with their crewmate, not reading.
+  They want to be flying with their crew, not reading.
   They know the sim well, but nothing about networking or code.
   Many come from a link in the app, in the middle of something, and want to get back to it.
 - **Profile authors** write the files that tell Dual Input how an aircraft's controls work.
@@ -26,9 +27,9 @@ How to shape each page is up to you, because each page has its own job.
   They want to know how a part works, and also why we built it that way and what we passed over.
   That's the part they can least often find in the code.
 
-We write `record/` for agents, and it holds far more than a person needs.
-A page gives its reader what they need, in an order a person can follow.
-It never sends them into `record/` to understand something.
+The project memory holds far more than a page's reader needs.
+A page gives them what they need, in an order a person can follow.
+It never sends a pilot or a profile author into the memory to understand something.
 
 ## The test
 
@@ -45,6 +46,7 @@ Wrong content is worse than long content, so never say anything the sources don'
   Start with what the reader needs.
 - A description that gives the page's gist in one sentence, since search results and the next-page card show it to a reader deciding whether to open the page: "Host a session or join someone else's."
   It doesn't walk through the page's steps, and it doesn't restate the title.
+  Write it last, once the page has settled.
 - Writing that sounds like a person explaining something to a friend at the next desk.
   Say "you" to the reader and "we" for the Dual Input team, and use contractions.
   A person says why a rule holds, in a few words from the reader's side, and stops before how it works inside: "Dual Input is built on what only MSFS 2024 offers, such as apps in the sim's EFB, so it doesn't support MSFS 2020."
@@ -77,6 +79,7 @@ Each comes with what to aim for instead.
   Following the app's features and the screen's order made a convenience look required, turned preflight into steps for its Ready button, and led joining with typing a code most joiners have already copied.
   One page divided itself by thing, by state, and by event at once, so a display's lock got a section apart from the displays it belongs to.
   Pages also lost track of where the reader was and which pilot was acting.
+  When a section has the wrong shape, write it again from its reader's question, since a trimmed draft keeps its shape and packs its facts into fewer sentences.
 - **They wrote sentences the reader had to untangle.**
   Aim for sentences a person would say aloud.
   They wedged an explanation into the middle of one: "If a guard, one of the checks features register on the session crate's `TakeControl` request, denies it".
@@ -99,14 +102,14 @@ Each comes with what to aim for instead.
   description: Whoever wants to fly takes control, by holding a button in the EFB app or a key they've bound.
   reader: pilot
   level: any
-  need: "Pilot: take control, or hand it to my crewmate."
+  need: "Pilot: take control, or hand it to a crew member."
   sources:
     - src/features/take-control/efb/strip.tsx
   ```
 
   A reviewer checks the page against its sources.
-  Sometimes the record and the code disagree about what Dual Input does.
-  Pilots get what the code does, so write that, and tell the user the record is different.
+  Sometimes a note in the memory and the code disagree about what Dual Input does.
+  Pilots get what the code does, so write that, and fix the note.
 - **Labels** from our apps and the sim's menus are bold, and spelled the way the app shows them.
   Put a message the app shows in quotes, worded exactly as it appears.
 - **Dual Input's parts** go by the names the apps use: the Dual Input service, the Windows helper, and the tray app.

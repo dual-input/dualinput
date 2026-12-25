@@ -1,6 +1,6 @@
 # Flying together's pages, fixed by hand
 
-The user read the five Flying together pages that [the writer, cutter, and checker](2026-11-23-flying-together.md) produced (0e10acb2), and we fixed each page as the notes came.
+The user read the five Flying together pages that the writer, cutter, and checker produced (0e10acb2), and we fixed each page as the notes came.
 `git diff 0e10acb2 -- docs/pilots` shows what changed, and this file says why.
 Each change names where its cause lies: the guide, the outline or the brief, one of the three passes, or a one-off.
 The count of changes per page, against about 13 on Getting started, is the test of the three passes.

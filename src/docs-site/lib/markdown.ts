@@ -2,20 +2,17 @@
 // as the JSX the page wrote, so this writes our components as plain Markdown: a term as a link to its glossary entry,
 // the glossary as a list, a screenshot or a picture from the sim as an image with its alt text, a button set in a
 // sentence as its name in bold, an extension's lens as its words in bold, and a place in our apps as its words, with
-// the app's label in bold
-// (record/areas/docs/decisions.md, "A term's definition opens from the term").
-// It drops the tags of Fumadocs' Steps, since each step's heading says what the step is, writes Fumadocs' cards as
-// a list, each card's title in bold, linked where the card links, a callout as a quote under its title in bold, and the
-// supported aircraft as a list, followed by the row that closes it, preflight's differences as a list, each with its
-// level, a list of fields as each field's name, with what it takes and "required" in parentheses, then its lines, the
-// pieces of a code block as a list under it, each piece before what it is, a code block beside or above its picture as one
-// after the other, a
-// check mark as "Yes", a caution sign as "Caution:", a problem and each technique that solved it under its label in
-// bold, a page still to write as "Coming soon." or its own words,
-// a hint's note in parentheses, a table written as HTML as
-// plain HTML, its merged cells as <td>s with their spans, tiles as a numbered list, a code block of profile text as
-// YAML, the language an assistant knows it by, and a piece of profile text in a sentence without its role. It leaves out a picture still
-// to come and the seats' drawing, since the text around each says what it shows.
+// the app's label in bold. It drops the tags of Fumadocs' Steps, since each step's heading says what the step is,
+// writes Fumadocs' cards as a list, each card's title in bold, linked where the card links, a callout as a quote under
+// its title in bold, and the supported aircraft as a list, followed by the row that closes it, preflight's differences
+// as a list, each with its level, a list of fields as each field's name, with what it takes and "required" in
+// parentheses, then its lines, the pieces of a code block as a list under it, each piece before what it is, a code
+// block beside or above its picture as one after the other, a check mark as "Yes", a caution sign as "Caution:", a
+// problem and each technique that solved it under its label in bold, a page still to write as "Coming soon." or its own
+// words, a hint's note in parentheses, a table written as HTML as plain HTML, its merged cells as <td>s with their
+// spans, tiles as a numbered list, a code block of profile text as YAML, the language an assistant knows it by, and a
+// piece of profile text in a sentence without its role. It leaves out a picture still to come and the seats' drawing,
+// since the text around each says what it shows.
 import fs from "node:fs"
 import path from "node:path"
 

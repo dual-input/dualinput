@@ -71,7 +71,7 @@ function Callout({ className, ...props }: ComponentProps<typeof FumadocsCallout>
   return <FumadocsCallout className={["ps-3 [&>[role=none]]:hidden", className].filter(Boolean).join(" ")} {...props} />
 }
 
-/** What a page in docs/ can use: Fumadocs' components, and ours, which docs-writing.md describes. */
+/** What a page in docs/ can use: Fumadocs' components, and ours, which docs/AGENTS.md describes. */
 export function mdxComponents(overrides?: MDXComponents) {
   return {
     ...defaultComponents,

@@ -1,7 +1,6 @@
 // The aircraft the Supported aircraft page lists, with each profile's contributors, from the index the profiles' site
-// publishes, which prepare.ts fetches as the site builds, so the list is the profiles pilots download
-// (record/areas/docs/decisions.md, "The pilots' section covers Dual Input from installing it to sending a bug report").
-// docs.yml builds the site each day as well as on each push, since the profiles publish from a repository of their own.
+// publishes, which prepare.ts fetches as the site builds, so the list is the profiles pilots download. docs.yml builds
+// the site each day as well as on each push, since the profiles publish from a repository of their own.
 import fs from "node:fs"
 import path from "node:path"
 

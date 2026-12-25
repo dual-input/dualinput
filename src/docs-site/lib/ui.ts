@@ -1,6 +1,6 @@
 // The places in our apps that a page names with <Ui>, from docs/ui.yaml, such as the EFB app's Session tab. The app's
 // tabs show an icon and no words, so a page that names a tab shows its icon too, and a picture of it in place on hover,
-// for the reader who can't find it (record/areas/docs/decisions.md, "A place in our apps shows its icon").
+// for the reader who can't find it.
 import fs from "node:fs"
 import path from "node:path"
 

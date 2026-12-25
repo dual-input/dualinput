@@ -52,8 +52,8 @@ export function SupportedAircraft({ href, children }: { href?: string; children?
  * The app's `StatusBadge` in src/platform/efb-shell/src/session/aircraft-picker.tsx picks those variants of the UI kit's
  * Badge (src/packages/ui/src/marks.tsx), `pearl`, `soft`, `faint`, and `warning`, whose classes these copy under
  * Fumadocs' names for the same colors, so change these when either changes. The kit draws the pearl for the dark
- * palette alone, as the apps in the sim are, so its text in the site's light theme is ours, and the amber is the app's
- * in the dark theme and Fumadocs' in the light one, as preflight's differences have it.
+ * palette alone, as the apps in the sim are, so its text in the site's light theme is ours, and the amber is the
+ * palette's, which has one for each theme, as preflight's differences have it.
  */
 const STATUSES: Record<Aircraft["status"], [string, LucideIcon]> = {
   flawless: ["border-transparent bg-[linear-gradient(90deg,rgba(196,181,253,0.2),rgba(125,211,252,0.2))] text-violet-700 dark:text-[#e9e5ff]", Gem],

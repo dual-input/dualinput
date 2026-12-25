@@ -1,5 +1,5 @@
 // The glossary, docs/glossary.yaml, which holds every definition <Term> shows and the glossary page lists, so each
-// definition is written once (record/areas/docs/decisions.md, "A term's definition opens from the term").
+// definition is written once.
 import fs from "node:fs"
 
 import { parse } from "yaml"

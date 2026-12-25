@@ -71,7 +71,7 @@ Each comes with what to aim for instead.
 
 - **They wrote what their sources hold, not what the reader needs.**
   Aim for what the reader needs and the screen can't tell them.
-  The code, the record, and the inventory hold every state, timeout, and rare case, and every string the app already shows the pilot, and pages copied them.
+  The code and our notes hold every state, timeout, and rare case, and every string the app already shows the pilot, and pages copied them.
   Pages also explained what any app teaches, such as pointing at a grayed-out button to see why, and repeated what another page covers, where a link does better.
   And they described Dual Input's own model, its roles and states: "The host starts as the pilot flying", where the host needed "you start the flight, and your crewmate joins you in it".
 - **They shaped a page after the code or the screen, not the reader.**

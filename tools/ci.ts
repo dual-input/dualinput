@@ -4,7 +4,7 @@
 //   node tools/ci.ts changes
 //
 // `changes` tells each job of ci.yml what the push or pull request changed: `code`, unless
-// every file it changed is in record/, docs/, experiments/, .claude/, or .agents/, or is Markdown. A pull
+// every file it changed is in docs/, experiments/, .claude/, or .agents/, or is Markdown. A pull
 // request that changes no code runs none of the checks or the bench. A push to `main` runs
 // everything, so every commit on `main` has a run of its own that a release can take, but for
 // `bench` on a release commit whose parent passed it, since the two hold the same code but for
@@ -19,7 +19,7 @@ import { ROOT } from "./lib/repo.ts"
 import { Failed, main, output } from "./lib/run.ts"
 
 /** A path from the root that isn't code, as `changes` above gives them. */
-const NOT_CODE = /^(record|docs|experiments|\.claude|\.agents)\/|\.md$/
+const NOT_CODE = /^(docs|experiments|\.claude|\.agents)\/|\.md$/
 
 main(() => {
   const [step, ...args] = process.argv.slice(2)

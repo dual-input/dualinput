@@ -22,14 +22,12 @@ Until a decision in the project memory picks them, propose a language, framework
   `node tools/memory.ts` lists its lookups, and works from a worktree too.
   In Claude Code and Antigravity, hooks show relevant notes as you open files; in any other tool (or before changing a subsystem), run `node tools/memory.ts file <path>` or `search` yourself.
   Before you write a note, read its `README.md`, and before you finish a change to code it explains, run `node tools/memory.ts file <path>` and fix every note the change made wrong.
-- `record/` is the old record, which is moving into the memory a part at a time, so nothing new goes in it.
-  For what the memory doesn't say yet, look there, from its map, [record/index.md](record/index.md).
-  When something in it stops being true, add a line at the top of its page that says so and names the note that holds now.
-- `experiments/` holds probes and prototypes, and their raw results, in `experiments/areas/<area>/`, the same path the area has under `record/`.
+- `experiments/` holds probes and prototypes, and their raw results, in `experiments/areas/<area>/`.
+  Many of its comments name pages of `record/`, which the project memory replaced, so search the memory for what one said, or read it as it was, in commit `80360104`.
   A finding worth keeping goes in the project memory, which names the probe and its results by path.
   `experiments/tools/` drives the sim's inspector on 127.0.0.1:19999, which runs JavaScript in any panel, so a panel probe needs no one to paste it.
   Its `devmode.mjs` reads and clicks Dev Mode's windows with the sim behind another window, and exports every component's path and code from the Behaviors window, so a path needs no one's screenshot.
-- `tools/check-links.mjs` finds broken links in Markdown; `node tools/check.ts` runs it on all tracked Markdown outside `record/`.
+- `tools/check-links.mjs` finds broken links in Markdown; `node tools/check.ts` runs it on all tracked Markdown.
 - `tools/coherent-hook.ts` checks panel JavaScript in `experiments/` against Coherent GT (`node tools/coherent-hook.ts <file>...`); `node tools/check.ts` checks product panel code.
 - `.agents/roles/` holds read-only subagent briefs:
   - [code-reviewer.md](.agents/roles/code-reviewer.md) checks product code against its design in the project memory and the rules below.

@@ -17,7 +17,7 @@ So each reader should find what matters to them in seconds, and no line should b
 - **Profile authors** write profiles in VS Code with our extension.
   They want the same, and they also need to know when a profile they've written has to change.
 
-Nobody else reads them, so a change neither of them would notice has no note: a refactor, a test, our record, or a server's internals.
+Nobody else reads them, so a change neither of them would notice has no note: a refactor, a test, our own notes, or a server's internals.
 
 ## What earns a line
 

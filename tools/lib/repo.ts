@@ -11,7 +11,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
  */
 export const TEST_PROFILES = path.join(ROOT, "tools", "test-profiles")
 
-/** A path from the root with `/` between folders, such as `tools/check.ts`, as the record writes paths. */
+/** A path from the root with `/` between folders, such as `tools/check.ts`, as our notes write paths. */
 export function fromRoot(file: string, root = ROOT): string {
   return path.relative(root, file).split(path.sep).join("/")
 }

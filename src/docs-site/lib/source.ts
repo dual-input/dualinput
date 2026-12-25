@@ -15,7 +15,7 @@ import { ROOT } from "./paths.ts"
 import { profileCode, remarkProfileRoles } from "./profile-code.ts"
 
 /**
- * A page lists the record's documents, the code, and the vendor pages it restates, so a change to one of them finds
+ * A page lists the code, the project memory's notes, and the vendor pages it restates, so a change to one of them finds
  * the page by searching docs/ for its path. A path the repository doesn't have fails the build, since the page it names is
  * then restating something that moved or went.
  */

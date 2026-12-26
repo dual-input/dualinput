@@ -32,10 +32,11 @@ export function changesMessage(view: ChangesView): RESTPostAPIChannelMessageJSON
 /**
  * A submission gone live, then in the smallest text the profile's role, which pings its
  * followers: the one message that does, since the card above it was edited, and Discord pings no
- * one for an edit.
+ * one for an edit. It names Dual Input and not the sim, since the core fetches the profiles as it
+ * starts, which it also does when a pilot restarts Dual Input with the sim running.
  */
 export function liveMessage(view: LiveView): RESTPostAPIChannelMessageJSONBody {
-  return { ...update(`${icon("live")} **Submission is live.** Restart the sim to get it.\n-# ${view.followers}`), allowed_mentions: { parse: [AllowedMentionsTypes.Role] } }
+  return { ...update(`${icon("live")} **Submission is live.** Restart Dual Input to get it.\n-# ${view.followers}`), allowed_mentions: { parse: [AllowedMentionsTypes.Role] } }
 }
 
 /**
